@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS Unit 2 Mastery — Study Platform</title>
+    <!-- Tailwind CSS for responsive layout & modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for progression tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Inter & JetBrains Mono fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        textarea.font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #whiteboard {
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .tab-active {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col lg:overflow-hidden text-gray-800">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white shadow-sm z-10 flex-shrink-0 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-laptop-code text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold text-gray-900 leading-tight">CS Unit 2 Mastery</h1>
+                    <p class="hidden sm:block text-[11px] text-gray-500">Exam Practice, Whiteboard &amp; Live Rubric Checker</p>
+                </div>
+            </div>
+
+            <nav class="flex gap-1.5 sm:gap-3">
+                <button id="nav-study" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+                    <i class="fas fa-book-open mr-1"></i>Study Room
+                </button>
+                <button id="nav-dashboard" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition">
+                    <i class="fas fa-chart-line mr-1"></i>Dashboard
+                </button>
+            </nav>
+
+            <div class="text-sm text-gray-500 flex items-center gap-2 sm:gap-3">
+                <button id="btn-api-settings" type="button" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium flex items-center gap-1.5 transition" title="Configure optional Gemini API key">
+                    <i class="fas fa-brain text-blue-600"></i>
+                    <span id="engine-mode-label" class="hidden md:inline">Rubric + AI Engine</span>
+                </button>
+
+                <!-- Student Profile Badge (DxrkXD) -->
+                <button id="btn-profile-settings" type="button" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-2.5 py-1 rounded-full transition shadow-sm" title="Customize profile name">
+                    <svg class="w-6 h-6 rounded-full bg-black flex-shrink-0 border border-gray-600" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <circle cx="18" cy="18" r="18" fill="#050507"/>
+                        <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
+                        <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="18" cy="18" r="5.5" fill="#000000"/>
+                        <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
+                    </svg>
+                    <div class="text-left leading-tight pr-1">
+                        <div id="header-profile-name" class="text-xs font-bold text-white">DxrkXD</div>
+                        <div id="user-status" class="text-[10px] text-emerald-400">Ready</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-6 relative">
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="fixed inset-0 bg-white/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center hidden">
+            <i class="fas fa-spinner fa-spin text-4xl text-blue-600 mb-3"></i>
+            <p id="loading-text" class="text-base font-semibold text-gray-700">Analyzing...</p>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PROGRESSION DASHBOARD VIEW                                      -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="max-w-5xl mx-auto hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-12 h-12 rounded-full bg-black flex-shrink-0 border-2 border-gray-800 shadow" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                            <circle cx="18" cy="18" r="18" fill="#050507"/>
+                            <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
+                            <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="18" cy="18" r="5.5" fill="#000000"/>
+                            <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
+                        </svg>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900"><span id="dashboard-profile-name">DxrkXD</span>'s Progression</h2>
+                            <p class="text-gray-500 text-sm">Performance tracker across Unit 2 topics and 2, 4, 8, and 16-mark questions.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-reset-progress" type="button" class="px-3 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 text-xs font-semibold rounded-lg transition">
+                            <i class="fas fa-rotate-left mr-1"></i>Reset History
+                        </button>
+                        <button id="btn-back-study" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition shadow-xs">
+                            <i class="fas fa-arrow-left mr-1"></i>Back to Study Room
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <div class="text-xs text-blue-600 font-bold uppercase tracking-wide">Total Questions</div>
+                        <div id="stat-total" class="text-3xl font-extrabold text-blue-950 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                        <div class="text-xs text-emerald-600 font-bold uppercase tracking-wide">Average Score</div>
+                        <div id="stat-avg" class="text-3xl font-extrabold text-emerald-950 mt-1">0%</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                        <div class="text-xs text-purple-600 font-bold uppercase tracking-wide">Latest Topic</div>
+                        <div id="stat-latest" class="text-lg font-bold text-purple-950 mt-2 truncate">-</div>
+                    </div>
+                </div>
+
+                <!-- Progression Chart Container -->
+                <div class="h-[340px] w-full bg-gray-50 p-4 rounded-xl border border-gray-200 relative mb-6">
+                    <div id="chart-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 text-sm text-center px-4">
+                        <i class="fas fa-chart-line text-3xl mb-2 text-gray-300"></i>
+                        <p class="font-medium text-gray-500">No attempts logged yet.</p>
+                        <p class="text-xs mt-1">Complete and submit a 2, 4, 8, or 16-mark question in the Study Room to plot your progress.</p>
+                    </div>
+                    <canvas id="progressChart"></canvas>
+                </div>
+
+                <!-- Attempt History Table -->
+                <div>
+                    <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide mb-3">Recent Attempts</h3>
+                    <div class="overflow-x-auto border border-gray-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-semibold">#</th>
+                                    <th class="py-2.5 px-3 font-semibold">Topic</th>
+                                    <th class="py-2.5 px-3 font-semibold">Tier</th>
+                                    <th class="py-2.5 px-3 font-semibold">Mark</th>
+                                    <th class="py-2.5 px-3 font-semibold">Percentage</th>
+                                    <th class="py-2.5 px-3 font-semibold">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-gray-100 bg-white">
+                                <tr>
+                                    <td colspan="6" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- STUDY ROOM VIEW                                                 -->
+        <!-- =============================================================== -->
+        <section id="view-study" class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-5 lg:h-full">
+
+            <!-- Left Sidebar: Topic Setup & Question Prompt -->
+            <div class="w-full lg:w-[36%] bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-4">
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                        <i class="fas fa-sliders text-blue-600"></i> Question Generator
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label for="topic-select" class="block text-xs font-semibold text-gray-700 mb-1">Unit 2 Topic</label>
+                            <select id="topic-select" class="w-full border-gray-300 rounded-lg shadow-2xs focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
+                                <option value="Von Neumann Architecture">Von Neumann Architecture</option>
+                                <option value="Number Systems (Binary, Hex)">Number Systems (Binary, Hex)</option>
+                                <option value="Pseudocode & Algorithms">Pseudocode &amp; Algorithms</option>
+                                <option value="Flowcharts">Flowcharts</option>
+                                <option value="Data Transfer & Hardware">Data Transfer &amp; Hardware</option>
+                                <option value="Programming Concepts">Programming Concepts</option>
+                                <option value="High-Level & Low-Level Languages">High-Level &amp; Low-Level Languages</option>
+                                <option value="HTML & Web Technologies">HTML &amp; Web Technologies</option>
+                                <option value="Applications of Technology">Applications of Technology</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="marks-select" class="block text-xs font-semibold text-gray-700 mb-1">Mark Tariff</label>
+                            <select id="marks-select" class="w-full border-gray-300 rounded-lg shadow-2xs focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
+                                <option value="2">2 Marker (Define / Calculate)</option>
+                                <option value="4">4 Marker (Explain / Trace)</option>
+                                <option value="8">8 Marker (Analyze / Code / Diagram)</option>
+                                <option value="16">16 Marker (Evaluate / Full System Design)</option>
+                            </select>
+                        </div>
+                        <button id="btn-generate" type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 shadow-xs">
+                            <i class="fas fa-wand-magic-sparkles"></i> Generate Unlimited Question
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Current Question Display -->
+                <div class="flex-1 flex flex-col min-h-[210px] border-t border-gray-200 pt-3">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-bold text-gray-900">Current Question</h3>
+                        <span id="whiteboard-hint" class="hidden text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">
+                            <i class="fas fa-pen-nib mr-1"></i>Whiteboard Recommended
+                        </span>
+                    </div>
+                    <div id="question-container" class="flex-1 overflow-y-auto bg-gray-50 p-3.5 rounded-lg border border-gray-200 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">Click "Generate Unlimited Question" above to start practicing.</div>
+                </div>
+            </div>
+
+            <!-- Right Workspace: Editor, HTML Live Preview, Whiteboard & Auto-Checker -->
+            <div class="w-full lg:w-[64%] bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-y-auto">
+                <!-- Workspace Tab Header -->
+                <div class="flex flex-wrap items-center justify-between border-b border-gray-200 mb-3 gap-2">
+                    <div class="flex gap-1">
+                        <button type="button" class="workspace-tab tab-active px-3 py-2 font-medium text-xs sm:text-sm transition" data-target="panel-text">
+                            <i class="fas fa-code mr-1"></i>Text / HTML Editor
+                        </button>
+                        <button type="button" class="workspace-tab px-3 py-2 font-medium text-xs sm:text-sm text-gray-500 hover:text-gray-700 transition" data-target="panel-html-preview">
+                            <i class="fas fa-globe mr-1"></i>HTML Live Preview
+                        </button>
+                        <button type="button" class="workspace-tab px-3 py-2 font-medium text-xs sm:text-sm text-gray-500 hover:text-gray-700 transition" data-target="panel-draw">
+                            <i class="fas fa-pen-ruler mr-1"></i>Whiteboard
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pb-1 sm:pb-0">
+                        <label class="inline-flex items-center cursor-pointer select-none" title="Toggle live semantic & rubric Auto-Checker">
+                            <input type="checkbox" id="toggle-autocheck" class="sr-only peer" checked>
+                            <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                            <span class="ms-2 text-xs font-semibold text-gray-700 flex items-center gap-1">
+                                <i class="fas fa-check-double text-emerald-600"></i> Auto-Checker
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Panel 1: Text / HTML / Pseudocode Editor -->
+                <div id="panel-text" class="workspace-panel flex-1 flex flex-col min-h-[200px]">
+                    <textarea id="answer-editor" class="w-full flex-1 min-h-[200px] border border-gray-300 rounded-lg p-3 font-mono text-sm resize-none focus:ring-blue-500 focus:border-blue-500" placeholder="Type your structured answer, HTML markup, or pseudocode here..."></textarea>
+                </div>
+
+                <!-- Panel 2: Live HTML Preview -->
+                <div id="panel-html-preview" class="workspace-panel flex-1 flex flex-col hidden min-h-[200px]">
+                    <div class="mb-2 flex items-center justify-between text-xs text-gray-500">
+                        <span>Live rendering of HTML entered in the Text / HTML Editor</span>
+                        <button id="btn-refresh-preview" type="button" class="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md font-medium">
+                            <i class="fas fa-sync-alt mr-1"></i>Refresh Preview
+                        </button>
+                    </div>
+                    <iframe id="html-preview-frame" title="HTML Live Preview" class="w-full flex-1 min-h-[200px] border border-gray-300 rounded-lg bg-white" sandbox="allow-scripts"></iframe>
+                </div>
+
+                <!-- Panel 3: Interactive Whiteboard -->
+                <div id="panel-draw" class="workspace-panel flex-1 flex flex-col hidden min-h-[220px]">
+                    <div class="mb-2 flex flex-wrap items-center gap-2">
+                        <button type="button" class="wb-color w-6 h-6 rounded-full bg-black border-2 border-blue-500" data-color="#000000" title="Black Pen"></button>
+                        <button type="button" class="wb-color w-6 h-6 rounded-full bg-blue-600 border-2 border-transparent" data-color="#2563eb" title="Blue Pen"></button>
+                        <button type="button" class="wb-color w-6 h-6 rounded-full bg-red-600 border-2 border-transparent" data-color="#dc2626" title="Red Pen"></button>
+                        <button type="button" class="wb-color w-6 h-6 rounded-full bg-green-600 border-2 border-transparent" data-color="#16a34a" title="Green Pen"></button>
+                        <span class="text-gray-300">|</span>
+                        <button id="btn-stamp-box" type="button" class="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-md text-xs font-medium" title="Stamp Process Rectangle">
+                            <i class="far fa-square mr-1"></i>Process Box
+                        </button>
+                        <button id="btn-stamp-diamond" type="button" class="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-md text-xs font-medium" title="Stamp Decision Diamond">
+                            <i class="fas fa-gem mr-1"></i>Decision
+                        </button>
+                        <button id="btn-eraser" type="button" class="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-md text-xs font-medium">
+                            <i class="fas fa-eraser mr-1"></i>Eraser
+                        </button>
+                        <button id="btn-clear-board" type="button" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded-md text-xs font-medium ml-auto">
+                            <i class="fas fa-trash mr-1"></i>Clear
+                        </button>
+                    </div>
+                    <div class="flex-1 min-h-[200px] w-full relative">
+                        <canvas id="whiteboard" class="rounded-lg"></canvas>
+                    </div>
+                </div>
+
+                <!-- Live Auto-Checker Panel -->
+                <div id="autocheck-panel" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs">
+                                <i class="fas fa-robot"></i>
+                            </span>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Live Auto-Checker</h4>
+                            <span id="autocheck-status-badge" class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">Waiting for Question</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button id="btn-toggle-hints" type="button" class="text-xs px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition">
+                                <i class="fas fa-eye mr-1"></i>Show Rubric Hints
+                            </button>
+                            <button id="btn-ai-autocheck" type="button" class="text-xs px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium transition" title="Run deep AI evaluation on your current draft">
+                                <i class="fas fa-sparkles mr-1"></i>AI Deep Check
+                            </button>
+                            <button id="btn-run-autocheck" type="button" class="text-xs px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition">
+                                <i class="fas fa-bolt mr-1"></i>Check Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-2.5 overflow-hidden">
+                        <div id="autocheck-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-600">
+                        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                            <div class="font-semibold text-slate-700 mb-1"><i class="fas fa-list-check text-blue-500 mr-1"></i>Weighted Rubric Verification</div>
+                            <div id="autocheck-criteria" class="space-y-1 text-slate-500">Generate a question to activate live rubric verification.</div>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                            <div class="font-semibold text-slate-700 mb-1"><i class="fas fa-microscope text-purple-500 mr-1"></i>Structure, Math &amp; Reasoning Checks</div>
+                            <div id="autocheck-diagnostics" class="space-y-1 text-slate-500">Inspects real HTML DOM tags, binary/hex calculations, pseudocode blocks, reasoning depth, and whiteboard diagrams.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit & Examiner Feedback -->
+                <div class="mt-3 pt-3 border-t border-gray-200 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="word-count-label" class="text-xs text-gray-500">0 words • Whiteboard: Empty</span>
+                        <button id="btn-submit" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-paper-plane mr-1.5"></i>Submit Answer for Feedback
+                        </button>
+                    </div>
+
+                    <div id="feedback-container" class="hidden bg-blue-50 p-4 rounded-xl border border-blue-200">
+                        <h4 class="font-bold text-blue-900 mb-2 flex items-center justify-between">
+                            <span><i class="fas fa-award text-blue-600 mr-1.5"></i>Examiner Feedback</span>
+                            <span id="feedback-score" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm font-bold"></span>
+                        </h4>
+                        <div id="feedback-text" class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notice Modal (replaces alert()) -->
+    <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+            <h3 id="modal-title" class="text-lg font-bold mb-2 text-blue-600">Notice</h3>
+            <p id="modal-msg" class="text-gray-700 mb-4 text-sm"></p>
+            <button id="btn-close-modal" type="button" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">Close</button>
+        </div>
+    </div>
+
+    <!-- Optional Gemini API Key Modal -->
+    <div id="api-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-md w-full mx-4">
+            <h3 class="text-lg font-bold mb-1 text-gray-900">AI &amp; Rubric Grading Engine</h3>
+            <p class="text-xs text-gray-500 mb-4">This site works immediately with its built-in unlimited question bank and semantic rubric grader. Optionally enter a Google Gemini API key to enable live cloud AI generation &amp; multimodal whiteboard grading.</p>
+            <label for="input-api-key" class="block text-xs font-semibold text-gray-700 mb-1">Gemini API Key (Optional)</label>
+            <input id="input-api-key" type="password" placeholder="AIzaSy..." class="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4 focus:ring-blue-500 focus:border-blue-500">
+            <div class="flex gap-2 justify-end">
+                <button id="btn-clear-api" type="button" class="px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg">Use Built-in Engine</button>
+                <button id="btn-cancel-api" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+                <button id="btn-save-api" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Name Modal -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+            <div class="flex items-center gap-3 mb-3">
+                <svg class="w-10 h-10 rounded-full bg-black flex-shrink-0 border border-gray-700" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <circle cx="18" cy="18" r="18" fill="#050507"/>
+                    <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
+                    <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="5.5" fill="#000000"/>
+                    <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
+                </svg>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900">Student Profile</h3>
+                    <p class="text-xs text-gray-500">Customize your display name on the header &amp; progression chart.</p>
+                </div>
+            </div>
+            <label for="input-profile-name" class="block text-xs font-semibold text-gray-700 mb-1">Display Name</label>
+            <input id="input-profile-name" type="text" maxlength="24" value="DxrkXD" class="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4 focus:ring-blue-500 focus:border-blue-500">
+            <div class="flex gap-2 justify-end">
+                <button id="btn-cancel-profile" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+                <button id="btn-save-profile" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Save Name</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Application Script -->
+    <script>
+        (function () {
+            "use strict";
+
+            // =====================================================================
+            // 1. SAFE STORAGE HELPER (Works on GitHub Pages AND Sandboxed Previews)
+            // =====================================================================
+            const memoryStore = {};
+            function safeGetItem(key, fallback = null) {
+                try {
+                    const val = window.localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (e) {
+                    return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+                }
+            }
+            function safeSetItem(key, value) {
+                memoryStore[key] = value;
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {
+                    // Fallback to in-memory store when running in restricted iframes
+                }
+            }
+
+            // =====================================================================
+            // 2. APPLICATION STATE
+            // =====================================================================
+            const state = {
+                profileName: safeGetItem("cs_u2_profile_name", "DxrkXD"),
+                apiKey: safeGetItem("cs_u2_gemini_key", ""),
+                currentQuestion: null,
+                showHints: false,
+                autoCheckEnabled: true,
+                hasDrawing: false,
+                progressHistory: [],
+                chartInstance: null,
+                penColor: "#000000",
+                isEraser: false,
+                isDrawing: false,
+                lastX: 0,
+                lastY: 0,
+                questionCounter: 0
+            };
+
+            try {
+                const savedHistory = safeGetItem("cs_u2_progress_history", "[]");
+                const parsed = JSON.parse(savedHistory);
+                if (Array.isArray(parsed)) {
+                    state.progressHistory = parsed;
+                }
+            } catch (e) {
+                state.progressHistory = [];
+            }
+
+            // =====================================================================
+            // 3. UTILITY FUNCTIONS
+            // =====================================================================
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function showModal(title, message) {
+                document.getElementById("modal-title").textContent = title;
+                document.getElementById("modal-msg").textContent = message;
+                const modal = document.getElementById("modal");
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+
+            function closeModal() {
+                const modal = document.getElementById("modal");
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+
+            function setLoading(isLoading, text = "Processing...") {
+                const overlay = document.getElementById("loading-overlay");
+                document.getElementById("loading-text").textContent = text;
+                if (isLoading) {
+                    overlay.classList.remove("hidden");
+                } else {
+                    overlay.classList.add("hidden");
+                }
+            }
+
+            function randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function pickRandom(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
+            function updateProfileUI() {
+                document.getElementById("header-profile-name").textContent = state.profileName;
+                document.getElementById("dashboard-profile-name").textContent = state.profileName;
+                document.getElementById("input-profile-name").value = state.profileName;
+            }
+
+            function updateEngineLabel() {
+                const label = document.getElementById("engine-mode-label");
+                label.textContent = state.apiKey ? "Gemini AI + Rubric" : "Rubric + AI Engine";
+            }
+
+            // =====================================================================
+            // 4. UNLIMITED UNIT 2 PROCEDURAL QUESTION BANK (2, 4, 8 & 16 MARKERS)
+            // =====================================================================
+            function buildProceduralQuestion(topic, marks) {
+                state.questionCounter += 1;
+                const qNum = state.questionCounter;
+
+                if (topic === "Number Systems (Binary, Hex)") {
+                    if (marks === 2) {
+                        const dec = randInt(25, 245);
+                        const bin8 = dec.toString(2).padStart(8, "0");
+                        const hex = dec.toString(16).toUpperCase().padStart(2, "0");
+                        const askHex = Math.random() > 0.5;
+                        if (askHex) {
+                            return {
+                                id: qNum,
+                                topic,
+                                marks: 2,
+                                needsWhiteboard: false,
+                                type: "math_hex",
+                                targetDec: dec,
+                                targetBin: bin8,
+                                targetHex: hex,
+                                prompt: `Question #${qNum} [2 Marks — Number Systems]\n\nConvert the denary (base-10) number ${dec} into an 8-bit binary number and then into 2-digit hexadecimal.\n\nShow your working clearly.`,
+                                rubric: [
+                                    { label: `Correct 8-bit binary representation (${bin8})`, weight: 1, check: "binary_exact" },
+                                    { label: `Correct hexadecimal value (${hex}) using 4-bit nibbles`, weight: 1, check: "hex_exact" }
+                                ]
+                            };
+                        } else {
+                            return {
+                                id: qNum,
+                                topic,
+                                marks: 2,
+                                needsWhiteboard: false,
+                                type: "math_binary",
+                                targetDec: dec,
+                                targetBin: bin8,
+                                targetHex: hex,
+                                prompt: `Question #${qNum} [2 Marks — Number Systems]\n\nConvert the denary number ${dec} into an 8-bit unsigned binary byte.\n\nShow the place-value column weights (128 to 1) used in your conversion.`,
+                                rubric: [
+                                    { label: "Shows binary place-value working (128, 64, 32, 16, 8, 4, 2, 1)", weight: 1, check: "binary_working" },
+                                    { label: `Accurate 8-bit binary result (${bin8})`, weight: 1, check: "binary_exact" }
+                                ]
+                            };
+                        }
+                    }
+                    if (marks === 4) {
+                        const a = randInt(40, 140);
+                        const b = randInt(120, 210);
+                        const sum = a + b;
+                        const overflow = sum > 255;
+                        const binA = a.toString(2).padStart(8, "0");
+                        const binB = b.toString(2).padStart(8, "0");
+                        const lowByte = (sum & 0xFF).toString(2).padStart(8, "0");
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 4,
+                            needsWhiteboard: true,
+                            type: "math_addition",
+                            targetDec: sum & 0xFF,
+                            targetBin: lowByte,
+                            prompt: `Question #${qNum} [4 Marks — Binary Arithmetic & Overflow]\n\nPerform the 8-bit binary addition of ${binA} (${a}) + ${binB} (${b}).\n\n1. Show the binary addition including carry bits.\n2. State the resulting 8-bit register value and explain why an overflow error occurs in an 8-bit system.`,
+                            rubric: [
+                                { label: "Shows column-by-column binary addition with carries", weight: 1, check: "binary_working" },
+                                { label: `States resulting 8-bit pattern (${lowByte})`, weight: 1, check: "binary_exact" },
+                                { label: "Identifies that the total exceeds 255 (9th bit generated)", weight: 1, check: "reasoning_causal" },
+                                { label: "Explains the impact of overflow (data loss / wrap-around error)", weight: 1, check: "concept_overflow" }
+                            ]
+                        };
+                    }
+                    if (marks === 8) {
+                        const colorVal = randInt(0x1A2B3C, 0xF4D29E);
+                        const hexColor = colorVal.toString(16).toUpperCase().padStart(6, "0");
+                        const redDec = (colorVal >> 16) & 0xFF;
+                        const redBin = redDec.toString(2).padStart(8, "0");
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 8,
+                            needsWhiteboard: false,
+                            type: "math_hex_analysis",
+                            targetDec: redDec,
+                            targetBin: redBin,
+                            targetHex: hexColor.slice(0, 2),
+                            prompt: `Question #${qNum} [8 Marks — Hexadecimal & Data Representation]\n\nA web developer defines a background color using the 24-bit hexadecimal code #${hexColor}.\n\n(a) Convert the Red channel byte (${hexColor.slice(0, 2)}) into 8-bit binary and denary. [4 marks]\n(b) Analyze why programmers prefer hexadecimal over raw binary when inspecting memory addresses, MAC addresses, and RGB color codes. [4 marks]`,
+                            rubric: [
+                                { label: `Converts ${hexColor.slice(0, 2)} accurately into 8-bit binary (${redBin})`, weight: 2, check: "binary_exact" },
+                                { label: `Converts ${hexColor.slice(0, 2)} accurately into denary (${redDec})`, weight: 2, check: "denary_exact" },
+                                { label: "Explains compactness (1 hex digit represents 4 bits / 1 nibble)", weight: 2, check: "reasoning_causal" },
+                                { label: "Analyzes reduced human transcription errors and easy nibble conversion", weight: 2, check: "depth_analytical" }
+                            ]
+                        };
+                    }
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 16,
+                        needsWhiteboard: true,
+                        type: "essay_data_rep",
+                        prompt: `Question #${qNum} [16 Marks — Extended Design & Evaluation]\n\nA multimedia streaming company is designing a file format to store high-resolution digital audio, bitmap images, and international text metadata.\n\nEvaluate how binary number systems, character encoding (ASCII vs. Unicode), image resolution/color depth, and audio sample rate/bit depth determine file size, quality, and compatibility. Recommend an optimal configuration with justified trade-offs.`,
+                        rubric: [
+                            { label: "Evaluates ASCII (7/8-bit) vs Unicode (16/32-bit) for multilingual text", weight: 4, check: "concept_encoding" },
+                            { label: "Explains bitmap image calculation (width × height × color depth)", weight: 4, check: "concept_image" },
+                            { label: "Explains digital audio sampling (sample rate × bit depth × duration)", weight: 4, check: "concept_audio" },
+                            { label: "Provides balanced evaluation of bandwidth/storage vs quality with conclusion", weight: 4, check: "depth_evaluative" }
+                        ]
+                    };
+                }
+
+                if (topic === "HTML & Web Technologies") {
+                    const siteThemes = ["School Coding Club", "Local Esports Tournament", "Eco-Campus Portal", "Robotics Workshop"];
+                    const theme = pickRandom(siteThemes);
+                    if (marks === 2) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 2,
+                            needsWhiteboard: false,
+                            type: "html_basic",
+                            requiredTags: ["a"],
+                            requiredAttrs: ["href"],
+                            prompt: `Question #${qNum} [2 Marks — HTML Markup]\n\nWrite valid HTML markup that creates a clickable hyperlink for the "${theme}" pointing to "https://example.org/register" and opening in a new browser tab.`,
+                            rubric: [
+                                { label: "Uses <a> anchor element with valid href attribute", weight: 1, check: "html_tag_a" },
+                                { label: "Includes target=\"_blank\" and descriptive link text", weight: 1, check: "html_target_blank" }
+                            ]
+                        };
+                    }
+                    if (marks === 4) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 4,
+                            needsWhiteboard: false,
+                            type: "html_form",
+                            requiredTags: ["form", "label", "input", "button"],
+                            prompt: `Question #${qNum} [4 Marks — HTML Forms & Accessibility]\n\nWrite HTML code for a registration form for "${theme}" containing:\n• A labeled text input for Student Name\n• A required email input field\n• A submit button\n\nEnsure proper accessibility attributes (for / id) and closing tags are used.`,
+                            rubric: [
+                                { label: "Wraps controls inside a valid <form> element", weight: 1, check: "html_tag_form" },
+                                { label: "Pairs <label> elements with <input> fields", weight: 1, check: "html_tag_label_input" },
+                                { label: "Includes type=\"email\" and required validation attribute", weight: 1, check: "html_email_required" },
+                                { label: "Provides a submit <button> or <input type=\"submit\">", weight: 1, check: "html_submit" }
+                            ]
+                        };
+                    }
+                    if (marks === 8) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 8,
+                            needsWhiteboard: false,
+                            type: "html_table_semantic",
+                            requiredTags: ["header", "nav", "table", "th", "td"],
+                            prompt: `Question #${qNum} [8 Marks — Semantic HTML5 & Structured Data]\n\nBuild a complete HTML5 page snippet for "${theme}" that includes:\n1. A semantic <header> containing a main <h1> heading and a <nav> bar with at least 2 links.\n2. A structured <table> with <thead>, <tbody>, header cells (<th>), and at least 2 rows of schedule data (<td>).\n\nTest your code in the HTML Live Preview tab before submitting.`,
+                            rubric: [
+                                { label: "Uses semantic <header> and <h1> heading structure", weight: 2, check: "html_header_h1" },
+                                { label: "Includes <nav> element with at least two <a> links", weight: 2, check: "html_nav_links" },
+                                { label: "Constructs valid <table> with <th> header cells", weight: 2, check: "html_table_th" },
+                                { label: "Populates multiple data rows using <tr> and <td> cells", weight: 2, check: "html_table_td" }
+                            ]
+                        };
+                    }
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 16,
+                        needsWhiteboard: true,
+                        type: "html_full_design",
+                        requiredTags: ["header", "nav", "main", "section", "form", "footer"],
+                        prompt: `Question #${qNum} [16 Marks — Web Architecture & Full Semantic HTML5 Prototype]\n\nPart A (8 Marks): Write a complete, well-structured HTML5 prototype for "${theme}" in the editor using semantic landmarks (<header>, <nav>, <main>, <section>, <footer>), an accessible signup <form>, and inline/embedded CSS styling.\n\nPart B (8 Marks): Below your HTML (or in comments), evaluate the client-server request/response cycle (HTTP/HTTPS), DNS resolution, and the separation of concerns between HTML, CSS, and JavaScript.`,
+                        rubric: [
+                            { label: "Implements full semantic HTML5 landmarks (<header>, <nav>, <main>, <footer>)", weight: 4, check: "html_semantic_full" },
+                            { label: "Includes interactive/accessible form and clean visual hierarchy", weight: 4, check: "html_form_and_style" },
+                            { label: "Explains DNS lookup and HTTP/HTTPS client-server request-response flow", weight: 4, check: "concept_http_dns" },
+                            { label: "Evaluates separation of HTML structure, CSS presentation, and JS behavior", weight: 4, check: "depth_evaluative" }
+                        ]
+                    };
+                }
+
+                if (topic === "Pseudocode & Algorithms") {
+                    const threshold = randInt(50, 75);
+                    const arraySize = randInt(10, 30);
+                    if (marks === 2) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 2,
+                            needsWhiteboard: false,
+                            type: "pseudo_basic",
+                            prompt: `Question #${qNum} [2 Marks — Pseudocode Selection]\n\nWrite pseudocode that inputs a student's exam score and outputs "PASS" if the score is ${threshold} or above, or "RETAKE" otherwise.`,
+                            rubric: [
+                                { label: "Reads user input into a variable (INPUT / READ)", weight: 1, check: "pseudo_input" },
+                                { label: `Uses IF...THEN...ELSE...ENDIF condition checking >= ${threshold}`, weight: 1, check: "pseudo_if" }
+                            ]
+                        };
+                    }
+                    if (marks === 4) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 4,
+                            needsWhiteboard: false,
+                            type: "pseudo_loop",
+                            prompt: `Question #${qNum} [4 Marks — Iteration & Validation]\n\nWrite pseudocode using a condition-controlled loop (WHILE or REPEAT...UNTIL) that repeatedly prompts a user to enter a valid percentage between 0 and 100 inclusive, rejecting invalid numbers with an error message until a valid value is entered.`,
+                            rubric: [
+                                { label: "Initializes and prompts for input before/inside loop", weight: 1, check: "pseudo_input" },
+                                { label: "Uses a WHILE or REPEAT...UNTIL loop checking < 0 OR > 100", weight: 2, check: "pseudo_loop" },
+                                { label: "Outputs clear error message and confirms valid entry", weight: 1, check: "pseudo_output" }
+                            ]
+                        };
+                    }
+                    if (marks === 8) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 8,
+                            needsWhiteboard: false,
+                            type: "pseudo_array",
+                            prompt: `Question #${qNum} [8 Marks — 1D Array Processing Algorithm]\n\nAn array Marks[1..${arraySize}] stores the test scores of ${arraySize} students.\n\nWrite a complete pseudocode algorithm that:\n1. Loops through all ${arraySize} elements in Marks.\n2. Calculates the total and class average score.\n3. Counts how many students scored at least ${threshold} (Distinction).\n4. Outputs the average and distinction count clearly.`,
+                            rubric: [
+                                { label: "Initializes total and distinction counter variables to 0", weight: 2, check: "pseudo_init" },
+                                { label: `Uses FOR loop iterating 1 to ${arraySize} over Marks[i]`, weight: 2, check: "pseudo_for" },
+                                { label: `Accumulates total and uses IF Marks[i] >= ${threshold} to increment counter`, weight: 2, check: "pseudo_if" },
+                                { label: `Computes average (total / ${arraySize}) and outputs both results`, weight: 2, check: "pseudo_output" }
+                            ]
+                        };
+                    }
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 16,
+                        needsWhiteboard: true,
+                        type: "pseudo_design_eval",
+                        prompt: `Question #${qNum} [16 Marks — Algorithm Design & Search/Sort Evaluation]\n\nPart A (8 Marks): Write a complete pseudocode algorithm for a Linear Search (or Bubble Sort) on an array StudentIDs[1..50] that finds a target ID, outputs its index position, or reports "Not Found".\n\nPart B (8 Marks): Compare Linear Search and Binary Search in terms of preconditions (sorted data), time complexity (best, average, worst case), and suitability for large dynamic datasets.`,
+                        rubric: [
+                            { label: "Implements valid loop and array indexing across StudentIDs", weight: 4, check: "pseudo_for" },
+                            { label: "Uses boolean flag / early exit and handles 'Not Found' case", weight: 4, check: "pseudo_if" },
+                            { label: "Contrasts sorted precondition and divide-and-conquer halving in Binary Search", weight: 4, check: "reasoning_causal" },
+                            { label: "Evaluates O(n) vs O(log n) scalability and sorting overhead trade-offs", weight: 4, check: "depth_evaluative" }
+                        ]
+                    };
+                }
+
+                if (topic === "Von Neumann Architecture") {
+                    const registers = ["Program Counter (PC)", "Memory Address Register (MAR)", "Memory Data Register (MDR)", "Accumulator (ACC)"];
+                    const reg = pickRandom(registers);
+                    if (marks === 2) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 2,
+                            needsWhiteboard: false,
+                            type: "vn_register",
+                            prompt: `Question #${qNum} [2 Marks — CPU Registers]\n\nDescribe the specific role of the ${reg} during the Fetch-Decode-Execute cycle.`,
+                            rubric: [
+                                { label: `Accurately identifies what data or address is held in the ${reg}`, weight: 1, check: "reasoning_causal" },
+                                { label: "Explains when/how its value updates during the FDE cycle", weight: 1, check: "depth_basic" }
+                            ]
+                        };
+                    }
+                    if (marks === 4) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 4,
+                            needsWhiteboard: true,
+                            type: "vn_fde",
+                            prompt: `Question #${qNum} [4 Marks — Fetch-Decode-Execute Cycle]\n\nExplain step-by-step how the CPU fetches an instruction from main memory (RAM) using the PC, MAR, MDR, and system buses. You may sketch the bus transfers on the Whiteboard.`,
+                            rubric: [
+                                { label: "PC copies instruction address into MAR", weight: 1, check: "concept_mar" },
+                                { label: "Address travels along Address Bus; Control Bus sends Read signal", weight: 1, check: "concept_buses" },
+                                { label: "Instruction returns via Data Bus into MDR and PC increments", weight: 2, check: "reasoning_causal" }
+                            ]
+                        };
+                    }
+                    if (marks === 8) {
+                        return {
+                            id: qNum,
+                            topic,
+                            marks: 8,
+                            needsWhiteboard: true,
+                            type: "vn_performance",
+                            prompt: `Question #${qNum} [8 Marks — CPU Performance & Bottlenecks]\n\nA video editing workstation suffers from slow rendering despite having a 4.2 GHz quad-core processor.\n\nAnalyze how Cache memory (L1/L2/L3), Clock Speed, Number of Cores, and the Von Neumann Bottleneck affect real-world throughput.`,
+                            rubric: [
+                                { label: "Analyzes how Cache reduces slow RAM fetch latency (locality of reference)", weight: 2, check: "concept_cache" },
+                                { label: "Explains multi-core parallel execution vs sequential task limits", weight: 2, check: "reasoning_causal" },
+                                { label: "Explains the Von Neumann Bottleneck (shared memory/bus for instructions & data)", weight: 2, check: "concept_bottleneck" },
+                                { label: "Links architectural factors directly to video rendering workload", weight: 2, check: "depth_analytical" }
+                            ]
+                        };
+                    }
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 16,
+                        needsWhiteboard: true,
+                        type: "vn_essay",
+                        prompt: `Question #${qNum} [16 Marks — Computer Architecture Evaluation]\n\nCompare Von Neumann Architecture with Harvard Architecture for both general-purpose desktop PCs and embedded real-time microcontrollers.\n\nIn your evaluation, cover memory organization, system buses (Address, Data, Control), pipelining, security/self-modifying code, and cost-effectiveness, concluding with justified hardware recommendations.`,
+                        rubric: [
+                            { label: "Contrasts unified memory/buses (Von Neumann) vs split instruction/data buses (Harvard)", weight: 4, check: "concept_buses" },
+                            { label: "Evaluates fetch/execute concurrency and Von Neumann bottleneck impact", weight: 4, check: "concept_bottleneck" },
+                            { label: "Applies comparison to general-purpose PCs vs embedded systems", weight: 4, check: "reasoning_causal" },
+                            { label: "Provides a balanced, well-structured conclusion weighing cost vs speed", weight: 4, check: "depth_evaluative" }
+                        ]
+                    };
+                }
+
+                // General adaptive generator for Flowcharts, Data Transfer & Hardware, Programming Concepts, High/Low Level Languages, and Applications of Technology
+                const topicContext = {
+                    "Flowcharts": {
+                        diagram: true,
+                        focus2: "State the purpose of the Diamond (Decision) and Parallelogram (Input/Output) symbols in a program flowchart.",
+                        focus4: "Design a flowchart algorithm on the Whiteboard (and describe it in text) that checks if a temperature sensor reading exceeds 30°C and activates a cooling fan.",
+                        focus8: "Design and analyze a flowchart with a validation loop and counter that processes 10 sensor readings, rejects negative values, and outputs the valid average.",
+                        focus16: "Design a complete ATM PIN verification and withdrawal flowchart (3-attempt lockout + balance check) on the Whiteboard, and evaluate flowcharts versus pseudocode for large software engineering teams."
+                    },
+                    "Data Transfer & Hardware": {
+                        diagram: true,
+                        focus2: "Distinguish between serial and parallel data transmission in terms of wires used and skew risk.",
+                        focus4: "Explain how parity bits and checksums detect transmission errors when packets travel across a network.",
+                        focus8: "Analyze the differences between simplex, half-duplex, and full-duplex communication, and compare USB (serial) with internal PCIe/memory buses.",
+                        focus16: "Evaluate wired (fiber-optic, Cat6 Ethernet) versus wireless (Wi-Fi 6, 5G) data transmission media for an enterprise hospital network, considering bandwidth, latency, electromagnetic interference, security, and installation cost."
+                    },
+                    "Programming Concepts": {
+                        diagram: false,
+                        focus2: "Define the difference between a local variable and a global variable in terms of scope.",
+                        focus4: "Explain why programmers use functions and parameters rather than repeating identical blocks of code.",
+                        focus8: "Analyze how sequence, selection, iteration, and strong data typing (integer, float, boolean, string) prevent runtime errors in modular software.",
+                        focus16: "Evaluate procedural programming versus event-driven and object-oriented programming paradigms for building an interactive multi-user game, assessing maintainability, encapsulation, and debugging."
+                    },
+                    "High-Level & Low-Level Languages": {
+                        diagram: false,
+                        focus2: "State two differences between assembly language and a high-level language such as Python.",
+                        focus4: "Explain how a compiler translates source code differently from an interpreter during development and distribution.",
+                        focus8: "Analyze why device drivers and embedded firmware still use low-level assembly/C while enterprise web applications use high-level languages.",
+                        focus16: "Evaluate compilers, interpreters, and bytecode virtual machines (such as the JVM) in terms of execution speed, portability, intellectual property protection, and debugging workflow."
+                    },
+                    "Applications of Technology": {
+                        diagram: false,
+                        focus2: "Identify two ways automated sensor systems improve efficiency in modern smart manufacturing.",
+                        focus4: "Explain how cloud computing enables remote collaboration and automatic scalability for a growing business.",
+                        focus8: "Analyze the technical and security benefits of automated stock-control systems (barcodes/RFID + relational databases) in retail supermarkets.",
+                        focus16: "Evaluate the societal, ethical, environmental, and cybersecurity impacts of deploying AI-driven automated systems across healthcare and public transport."
+                    }
+                };
+
+                const ctx = topicContext[topic] || topicContext["Applications of Technology"];
+                if (marks === 2) {
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 2,
+                        needsWhiteboard: false,
+                        type: "general_2",
+                        prompt: `Question #${qNum} [2 Marks — ${topic}]\n\n${ctx.focus2}`,
+                        rubric: [
+                            { label: "Identifies first accurate technical point clearly", weight: 1, check: "depth_basic" },
+                            { label: "Identifies second distinct point or clear comparative detail", weight: 1, check: "reasoning_causal" }
+                        ]
+                    };
+                }
+                if (marks === 4) {
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 4,
+                        needsWhiteboard: ctx.diagram,
+                        type: "general_4",
+                        prompt: `Question #${qNum} [4 Marks — ${topic}]\n\n${ctx.focus4}`,
+                        rubric: [
+                            { label: "Identifies core mechanism / structure accurately", weight: 2, check: "depth_basic" },
+                            { label: "Explains cause-and-effect reasoning clearly (how/why it works)", weight: 2, check: "reasoning_causal" }
+                        ]
+                    };
+                }
+                if (marks === 8) {
+                    return {
+                        id: qNum,
+                        topic,
+                        marks: 8,
+                        needsWhiteboard: ctx.diagram,
+                        type: "general_8",
+                        prompt: `Question #${qNum} [8 Marks — ${topic}]\n\n${ctx.focus8}`,
+                        rubric: [
+                            { label: "Demonstrates thorough technical knowledge of key concepts", weight: 3, check: "depth_analytical" },
+                            { label: "Provides clear analytical chains (because / therefore / resulting in)", weight: 3, check: "reasoning_causal" },
+                            { label: "Applies concepts accurately to the given scenario", weight: 2, check: "depth_basic" }
+                        ]
+                    };
+                }
+                return {
+                    id: qNum,
+                    topic,
+                    marks: 16,
+                    needsWhiteboard: ctx.diagram,
+                    type: "general_16",
+                    prompt: `Question #${qNum} [16 Marks — ${topic}]\n\n${ctx.focus16}`,
+                    rubric: [
+                        { label: "Comprehensive coverage of technical principles and architecture", weight: 4, check: "depth_analytical" },
+                        { label: "Sustained cause-and-effect reasoning across multiple dimensions", weight: 4, check: "reasoning_causal" },
+                        { label: "Balanced evaluation comparing advantages, limitations, and trade-offs", weight: 4, check: "depth_evaluative" },
+                        { label: "Clear, justified final judgment / architectural recommendation", weight: 4, check: "conclusion_present" }
+                    ]
+                };
+            }
+
+            // =====================================================================
+            // 5. SEMANTIC, STRUCTURAL & MATHEMATICAL AUTO-CHECKER ENGINE
+            //    (Checks real HTML DOM, math conversions, pseudocode logic & depth)
+            // =====================================================================
+            function evaluateAnswerRubric(question, rawAnswer, hasDrawing) {
+                const answer = (rawAnswer || "").trim();
+                const words = answer ? answer.split(/\s+/).filter(Boolean) : [];
+                const wordCount = words.length;
+
+                if (!question) {
+                    return {
+                        earned: 0,
+                        max: 0,
+                        percent: 0,
+                        results: [],
+                        diagnostics: ["Generate a question first to run checks."]
+                    };
+                }
+
+                // Parse HTML DOM if answer contains angle brackets
+                let doc = null;
+                const hasHtmlSyntax = /<[a-z][\s\S]*>/i.test(answer);
+                if (hasHtmlSyntax) {
+                    try {
+                        doc = new DOMParser().parseFromString(answer, "text/html");
+                    } catch (e) {
+                        doc = null;
+                    }
+                }
+
+                // Check sentence / reasoning quality (guards against isolated keyword lists)
+                const causalRegex = /\b(because|therefore|consequently|as a result|which means|leads to|so that|enables|prevents|reduces|increases|whereas|however|on the other hand|in contrast|overall|in conclusion)\b/gi;
+                const causalMatches = answer.match(causalRegex) || [];
+                const evaluativeRegex = /\b(however|on the other hand|whereas|in contrast|advantage|disadvantage|trade-off|limitation|drawback|overall|in conclusion|recommend)\b/gi;
+                const evaluativeMatches = answer.match(evaluativeRegex) || [];
+                const hasProperClauses = /[.!?]\s+[A-Z0-9]|(\b(is|are|was|were|will|can|stores|sends|fetches|executes|allows|uses|converts|loops|checks|outputs)\b)/i.test(answer);
+
+                // Extract mathematical tokens
+                const binaryTokens = answer.match(/\b[01]{4,16}\b/g) || [];
+                const hexTokens = answer.match(/\b(?:0x|#)?[0-9A-Fa-f]{2,6}\b/g) || [];
+                const numberTokens = answer.match(/\b\d+\b/g) || [];
+
+                const diagnostics = [];
+                if (hasHtmlSyntax && doc) {
+                    const allEls = doc.body ? doc.body.querySelectorAll("*").length : 0;
+                    diagnostics.push(`DOM Parser: Validated ${allEls} rendered HTML element(s).`);
+                }
+                if (binaryTokens.length > 0) {
+                    diagnostics.push(`Binary Parser: Detected ${binaryTokens.length} binary sequence(s) (${binaryTokens.slice(0, 3).join(", ")}).`);
+                }
+                if (/\b(IF|FOR|WHILE|REPEAT|INPUT|OUTPUT|PRINT|ENDIF|NEXT|ENDWHILE)\b/i.test(answer)) {
+                    const openIf = (answer.match(/\bIF\b/gi) || []).length;
+                    const closeIf = (answer.match(/\bENDIF\b/gi) || []).length;
+                    if (openIf > 0 && openIf !== closeIf) {
+                        diagnostics.push(`Pseudocode Warning: Found ${openIf} IF statement(s) but ${closeIf} ENDIF block(s).`);
+                    } else if (openIf > 0) {
+                        diagnostics.push(`Pseudocode Structure: Matched ${openIf} IF...ENDIF block(s).`);
+                    }
+                }
+                if (causalMatches.length > 0) {
+                    diagnostics.push(`Reasoning Depth: Found ${causalMatches.length} causal/analytical connective(s).`);
+                } else if (wordCount > 12 && !hasHtmlSyntax) {
+                    diagnostics.push("Tip: Add causal connectives ('because', 'therefore', 'which means') to earn explanation marks.");
+                }
+                if (question.needsWhiteboard) {
+                    diagnostics.push(hasDrawing ? "Whiteboard: Diagram detected and included in grading." : "Whiteboard: Recommended for this question's diagram/working.");
+                }
+
+                // Evaluate each weighted rubric criterion
+                const results = question.rubric.map((item) => {
+                    let passed = false;
+                    let partial = false;
+
+                    switch (item.check) {
+                        case "binary_exact":
+                            passed = binaryTokens.some(tok => tok.padStart(8, "0") === question.targetBin);
+                            partial = !passed && binaryTokens.length > 0;
+                            break;
+                        case "hex_exact":
+                            passed = hexTokens.some(tok => tok.replace(/^(0x|#)/i, "").toUpperCase() === question.targetHex);
+                            break;
+                        case "denary_exact":
+                            passed = numberTokens.includes(String(question.targetDec));
+                            break;
+                        case "binary_working":
+                            passed = /(128|64|32|16|8|4|2|1|carry|nibble|2\^)/i.test(answer) && (binaryTokens.length > 0 || hasDrawing);
+                            partial = !passed && (binaryTokens.length > 0 || hasDrawing);
+                            break;
+                        case "concept_overflow":
+                            passed = /overflow/i.test(answer) && /(255|9th|ninth|8-bit|bit|lost|wrap)/i.test(answer) && hasProperClauses;
+                            partial = !passed && /overflow/i.test(answer);
+                            break;
+                        case "html_tag_a":
+                            passed = Boolean(doc && doc.querySelector("a[href]"));
+                            break;
+                        case "html_target_blank":
+                            passed = Boolean(doc && doc.querySelector('a[target="_blank"]') && doc.querySelector("a").textContent.trim().length > 0);
+                            partial = !passed && Boolean(doc && doc.querySelector("a"));
+                            break;
+                        case "html_tag_form":
+                            passed = Boolean(doc && doc.querySelector("form"));
+                            break;
+                        case "html_tag_label_input":
+                            passed = Boolean(doc && doc.querySelector("label") && doc.querySelector("input"));
+                            partial = !passed && Boolean(doc && doc.querySelector("input"));
+                            break;
+                        case "html_email_required":
+                            passed = Boolean(doc && doc.querySelector('input[type="email"][required]'));
+                            partial = !passed && Boolean(doc && doc.querySelector('input[type="email"], input[required]'));
+                            break;
+                        case "html_submit":
+                            passed = Boolean(doc && doc.querySelector('button[type="submit"], button, input[type="submit"]'));
+                            break;
+                        case "html_header_h1":
+                            passed = Boolean(doc && doc.querySelector("header h1"));
+                            partial = !passed && Boolean(doc && doc.querySelector("header, h1"));
+                            break;
+                        case "html_nav_links":
+                            passed = Boolean(doc && doc.querySelectorAll("nav a").length >= 2);
+                            partial = !passed && Boolean(doc && doc.querySelector("nav"));
+                            break;
+                        case "html_table_th":
+                            passed = Boolean(doc && doc.querySelector("table th"));
+                            partial = !passed && Boolean(doc && doc.querySelector("table"));
+                            break;
+                        case "html_table_td":
+                            passed = Boolean(doc && doc.querySelectorAll("table td").length >= 2);
+                            break;
+                        case "html_semantic_full":
+                            passed = Boolean(doc && doc.querySelector("header") && doc.querySelector("nav") && doc.querySelector("main") && doc.querySelector("footer"));
+                            partial = !passed && Boolean(doc && (doc.querySelector("header") || doc.querySelector("main")));
+                            break;
+                        case "html_form_and_style":
+                            passed = Boolean(doc && doc.querySelector("form") && (doc.querySelector("style") || doc.querySelector("[style]")));
+                            partial = !passed && Boolean(doc && doc.querySelector("form"));
+                            break;
+                        case "pseudo_input":
+                            passed = /\b(INPUT|READ|GET)\b/i.test(answer);
+                            break;
+                        case "pseudo_if":
+                            passed = /\bIF\b[\s\S]+\b(THEN|ELSE|ENDIF)\b/i.test(answer) && /(>=|>|<=|<|==|=)/.test(answer);
+                            partial = !passed && /\bIF\b/i.test(answer);
+                            break;
+                        case "pseudo_loop":
+                            passed = /\b(WHILE|REPEAT)\b[\s\S]+\b(ENDWHILE|UNTIL)\b/i.test(answer);
+                            partial = !passed && /\b(WHILE|REPEAT|FOR)\b/i.test(answer);
+                            break;
+                        case "pseudo_for":
+                            passed = /\bFOR\b[\s\S]+\b(TO|NEXT|ENDFOR)\b/i.test(answer) && /\[.+\]/.test(answer);
+                            partial = !passed && /\bFOR\b/i.test(answer);
+                            break;
+                        case "pseudo_init":
+                            passed = /(=|<-|←)\s*0\b/.test(answer);
+                            break;
+                        case "pseudo_output":
+                            passed = /\b(OUTPUT|PRINT|DISPLAY|RETURN)\b/i.test(answer);
+                            break;
+                        case "concept_mar":
+                            passed = /(PC|Program Counter)/i.test(answer) && /(MAR|Memory Address Register)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_buses":
+                            passed = /(Address Bus|Data Bus|Control Bus)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_cache":
+                            passed = /cache/i.test(answer) && /(RAM|memory|fast|frequently|latency)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_bottleneck":
+                            passed = /(bottleneck|shared|same bus|same memory|simultaneously)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_encoding":
+                            passed = /ASCII/i.test(answer) && /Unicode/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_image":
+                            passed = /(resolution|pixel)/i.test(answer) && /(color depth|colour depth|bit depth)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_audio":
+                            passed = /(sample rate|sampling)/i.test(answer) && /(bit depth|resolution)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "concept_http_dns":
+                            passed = /(DNS|Domain Name)/i.test(answer) && /(HTTP|HTTPS|server|client)/i.test(answer) && hasProperClauses;
+                            break;
+                        case "depth_basic":
+                            passed = wordCount >= 14 && hasProperClauses;
+                            partial = !passed && (wordCount >= 7 || hasDrawing);
+                            break;
+                        case "reasoning_causal":
+                            passed = wordCount >= 22 && causalMatches.length >= 1 && hasProperClauses;
+                            partial = !passed && wordCount >= 12 && hasProperClauses;
+                            break;
+                        case "depth_analytical":
+                            passed = wordCount >= 45 && causalMatches.length >= 2 && hasProperClauses;
+                            partial = !passed && wordCount >= 24 && hasProperClauses;
+                            break;
+                        case "depth_evaluative":
+                            passed = wordCount >= 70 && evaluativeMatches.length >= 2 && hasProperClauses;
+                            partial = !passed && wordCount >= 35 && evaluativeMatches.length >= 1;
+                            break;
+                        case "conclusion_present":
+                            passed = wordCount >= 80 && /\b(in conclusion|overall|therefore|recommend|best choice|summary)\b/i.test(answer) && hasProperClauses;
+                            partial = !passed && wordCount >= 45;
+                            break;
+                        default:
+                            passed = wordCount >= 20 && hasProperClauses;
+                    }
+
+                    const scoreAwarded = passed ? item.weight : (partial ? Math.floor(item.weight * 0.5) : 0);
+                    return {
+                        label: item.label,
+                        weight: item.weight,
+                        scoreAwarded,
+                        status: passed ? "pass" : (partial ? "partial" : "pending")
+                    };
+                });
+
+                const earned = results.reduce((acc, r) => acc + r.scoreAwarded, 0);
+                const max = question.marks;
+                const percent = max > 0 ? Math.round((earned / max) * 100) : 0;
+
+                return { earned, max, percent, results, diagnostics, wordCount };
+            }
+
+            function renderAutoChecker() {
+                const badge = document.getElementById("autocheck-status-badge");
+                const bar = document.getElementById("autocheck-bar");
+                const criteriaEl = document.getElementById("autocheck-criteria");
+                const diagEl = document.getElementById("autocheck-diagnostics");
+                const editorVal = document.getElementById("answer-editor").value;
+                const words = editorVal.trim() ? editorVal.trim().split(/\s+/).length : 0;
+
+                document.getElementById("word-count-label").textContent =
+                    `${words} word${words === 1 ? "" : "s"} • Whiteboard: ${state.hasDrawing ? "Diagram Ready" : "Empty"}`;
+
+                if (!state.autoCheckEnabled) {
+                    badge.textContent = "Paused (Exam Mode)";
+                    badge.className = "text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold";
+                    return;
+                }
+
+                if (!state.currentQuestion) {
+                    badge.textContent = "Waiting for Question";
+                    badge.className = "text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold";
+                    bar.style.width = "0%";
+                    return;
+                }
+
+                const evalData = evaluateAnswerRubric(state.currentQuestion, editorVal, state.hasDrawing);
+                badge.textContent = `Est. ${evalData.earned} / ${evalData.max} Marks (${evalData.percent}%)`;
+                badge.className = evalData.percent >= 75
+                    ? "text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"
+                    : evalData.percent >= 40
+                        ? "text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold"
+                        : "text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold";
+
+                bar.style.width = `${evalData.percent}%`;
+
+                criteriaEl.innerHTML = evalData.results.map((r, idx) => {
+                    const icon = r.status === "pass"
+                        ? '<i class="fas fa-circle-check text-emerald-600 mr-1.5"></i>'
+                        : r.status === "partial"
+                            ? '<i class="fas fa-circle-half-stroke text-amber-500 mr-1.5"></i>'
+                            : '<i class="far fa-circle text-slate-400 mr-1.5"></i>';
+                    const text = (state.showHints || r.status !== "pending")
+                        ? escapeHtml(r.label)
+                        : `Criterion ${idx + 1} (Hidden — click "Show Rubric Hints" to reveal)`;
+                    return `<div class="flex items-start justify-between gap-2">
+                        <span>${icon}${text}</span>
+                        <span class="font-mono text-[11px] font-semibold text-slate-600 flex-shrink-0">[${r.scoreAwarded}/${r.weight}m]</span>
+                    </div>`;
+                }).join("");
+
+                diagEl.innerHTML = evalData.diagnostics.length > 0
+                    ? evalData.diagnostics.map(d => `<div><i class="fas fa-angle-right text-purple-500 mr-1"></i>${escapeHtml(d)}</div>`).join("")
+                    : "<div>Start typing your response or drawing on the whiteboard to see live structural checks.</div>";
+            }
+
+            // =====================================================================
+            // 6. OPTIONAL GEMINI CLOUD AI INTEGRATION (WITH AUTOMATIC FALLBACK)
+            // =====================================================================
+            async function callGeminiAPI(promptText, imageBase64 = null) {
+                if (!state.apiKey) return null;
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+                const parts = [{ text: promptText }];
+                if (imageBase64) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: "image/png",
+                            data: imageBase64.replace(/^data:image\/png;base64,/, "")
+                        }
+                    });
+                }
+
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts }],
+                        generationConfig: { temperature: 0.4 }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Gemini API HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            }
+
+            // =====================================================================
+            // 7. QUESTION GENERATION & SUBMISSION HANDLERS
+            // =====================================================================
+            async function handleGenerateQuestion() {
+                const topic = document.getElementById("topic-select").value;
+                const marks = parseInt(document.getElementById("marks-select").value, 10) || 4;
+
+                // Reset workspace for new question
+                document.getElementById("feedback-container").classList.add("hidden");
+                document.getElementById("answer-editor").value = "";
+                clearWhiteboard();
+
+                // Always generate a structured base question with deterministic rubric
+                const generated = buildProceduralQuestion(topic, marks);
+
+                // If user supplied a Gemini API key, optionally enhance with fresh AI question
+                if (state.apiKey) {
+                    setLoading(true, `Generating ${marks}-mark ${topic} question via Gemini AI...`);
+                    try {
+                        const aiPrompt = `Create an exam-style Computer Science Unit 2 question on "${topic}" worth ${marks} marks. Return ONLY the question prompt clearly formatted with sub-parts if 8 or 16 marks.`;
+                        const aiText = await callGeminiAPI(aiPrompt);
+                        if (aiText && aiText.trim().length > 20) {
+                            generated.prompt = `Question #${generated.id} [${marks} Marks — ${topic}]\n\n${aiText.trim()}`;
+                        }
+                    } catch (err) {
+                        // Seamlessly use built-in procedural question if API call fails
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+
+                state.currentQuestion = generated;
+                document.getElementById("question-container").textContent = generated.prompt;
+
+                const wbHint = document.getElementById("whiteboard-hint");
+                if (generated.needsWhiteboard) {
+                    wbHint.classList.remove("hidden");
+                } else {
+                    wbHint.classList.add("hidden");
+                }
+
+                updateHtmlPreview();
+                renderAutoChecker();
+            }
+
+            async function handleAIDeepCheck() {
+                if (!state.currentQuestion) {
+                    showModal("Generate a Question First", "Click 'Generate Unlimited Question' before running an AI Deep Check.");
+                    return;
+                }
+                const answer = document.getElementById("answer-editor").value.trim();
+                if (!answer && !state.hasDrawing) {
+                    showModal("Empty Draft", "Type an answer in the editor or draw a diagram on the Whiteboard first.");
+                    return;
+                }
+
+                if (!state.apiKey) {
+                    renderAutoChecker();
+                    showModal(
+                        "Rubric Deep Check Complete",
+                        "Live structural, mathematical, and rubric checks have been updated in the Auto-Checker panel. (Tip: Add an optional Gemini API key in the top bar for cloud LLM prose commentary.)"
+                    );
+                    return;
+                }
+
+                setLoading(true, "Running Gemini AI Deep Check on your draft...");
+                try {
+                    const canvas = document.getElementById("whiteboard");
+                    const imgData = state.hasDrawing ? canvas.toDataURL("image/png") : null;
+                    const prompt = `You are a Computer Science Unit 2 examiner. Review this student's draft answer (${state.currentQuestion.marks} marks) and give 3 concise bullet points on what is already correct and what is missing for full marks.\n\nQuestion:\n${state.currentQuestion.prompt}\n\nStudent Draft:\n${answer || "(See attached whiteboard diagram)"}`;
+                    const aiFeedback = await callGeminiAPI(prompt, imgData);
+                    if (aiFeedback) {
+                        const diagEl = document.getElementById("autocheck-diagnostics");
+                        diagEl.innerHTML = `<div class="text-indigo-900 font-medium whitespace-pre-wrap">${escapeHtml(aiFeedback)}</div>`;
+                    }
+                } catch (err) {
+                    showModal("AI Deep Check Notice", "Cloud API unavailable; falling back to local Rubric & Logic verification.");
+                    renderAutoChecker();
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            async function handleSubmitAnswer() {
+                if (!state.currentQuestion) {
+                    showModal("No Question Selected", "Please click 'Generate Unlimited Question' first.");
+                    return;
+                }
+
+                const answer = document.getElementById("answer-editor").value.trim();
+                if (!answer && !state.hasDrawing) {
+                    showModal("Empty Answer", "Please write your answer in the editor or draw a diagram on the Whiteboard before submitting.");
+                    return;
+                }
+
+                const q = state.currentQuestion;
+                const localEval = evaluateAnswerRubric(q, answer, state.hasDrawing);
+                let finalScore = localEval.earned;
+                let feedbackBody = "";
+
+                if (state.apiKey) {
+                    setLoading(true, "Examiner AI is marking your answer & whiteboard...");
+                    try {
+                        const canvas = document.getElementById("whiteboard");
+                        const imgData = state.hasDrawing ? canvas.toDataURL("image/png") : null;
+                        const prompt = `Grade this Computer Science Unit 2 answer strictly out of ${q.marks} marks.\nStart your response on line 1 with: SCORE: X/${q.marks}\nThen provide a criterion-by-criterion breakdown and constructive feedback.\n\nQuestion:\n${q.prompt}\n\nStudent Answer:\n${answer || "(Whiteboard diagram only)"}`;
+                        const aiResp = await callGeminiAPI(prompt, imgData);
+                        if (aiResp) {
+                            const match = aiResp.match(/SCORE:\s*(\d+(?:\.\d+)?)\s*\/\s*\d+/i);
+                            if (match) {
+                                finalScore = Math.min(q.marks, Math.max(0, Math.round(parseFloat(match[1]))));
+                            }
+                            feedbackBody = aiResp;
+                        }
+                    } catch (err) {
+                        feedbackBody = "";
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+
+                if (!feedbackBody) {
+                    const lines = localEval.results.map(r => {
+                        const tag = r.status === "pass" ? "[PASS]" : r.status === "partial" ? "[PARTIAL]" : "[MISSED]";
+                        return `${tag} (${r.scoreAwarded}/${r.weight} marks) — ${r.label}`;
+                    });
+                    const advice = finalScore === q.marks
+                        ? "Excellent work! You satisfied every rubric requirement with clear technical accuracy."
+                        : finalScore >= Math.ceil(q.marks * 0.5)
+                            ? "Solid foundation. To reach full marks, address the [MISSED] criteria above with explicit cause-and-effect explanations."
+                            : "Review the [MISSED] criteria above and ensure you include full technical explanations, exact calculations, or complete syntax.";
+                    feedbackBody = `Criterion Breakdown:\n${lines.join("\n")}\n\nExaminer Summary:\n${advice}`;
+                }
+
+                const percentage = Math.round((finalScore / q.marks) * 100);
+                document.getElementById("feedback-score").textContent = `${finalScore} / ${q.marks} Marks (${percentage}%)`;
+                document.getElementById("feedback-text").textContent = feedbackBody;
+                document.getElementById("feedback-container").classList.remove("hidden");
+
+                // Save attempt to progression history
+                const attempt = {
+                    topic: q.topic,
+                    marks: q.marks,
+                    score: finalScore,
+                    percentage,
+                    timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                };
+                state.progressHistory.push(attempt);
+                safeSetItem("cs_u2_progress_history", JSON.stringify(state.progressHistory));
+                updateDashboardUI();
+            }
+
+            // =====================================================================
+            // 8. HTML LIVE PREVIEW
+            // =====================================================================
+            function updateHtmlPreview() {
+                const frame = document.getElementById("html-preview-frame");
+                const rawCode = document.getElementById("answer-editor").value;
+                frame.srcdoc = rawCode || "<div style='font-family:sans-serif;color:#6b7280;padding:16px;'>Type HTML in the Text / HTML Editor tab to preview it live here.</div>";
+            }
+
+            // =====================================================================
+            // 9. RESPONSIVE INTERACTIVE WHITEBOARD
+            // =====================================================================
+            const canvas = document.getElementById("whiteboard");
+            const ctx = canvas.getContext("2d");
+
+            function resizeWhiteboard() {
+                const parent = canvas.parentElement;
+                if (!parent || parent.offsetParent === null) return;
+                const rect = parent.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+
+                // Preserve existing drawing on resize
+                let snapshot = null;
+                if (canvas.width > 0 && canvas.height > 0 && state.hasDrawing) {
+                    snapshot = canvas.toDataURL();
+                }
+
+                canvas.width = Math.floor(rect.width);
+                canvas.height = Math.floor(rect.height);
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                if (snapshot) {
+                    const img = new Image();
+                    img.onload = () => ctx.drawImage(img, 0, 0);
+                    img.src = snapshot;
+                }
+            }
+
+            function clearWhiteboard() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                state.hasDrawing = false;
+                renderAutoChecker();
+            }
+
+            function getCanvasCoords(evt) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startDraw(evt) {
+                evt.preventDefault();
+                if (canvas.width === 0 || canvas.height === 0) resizeWhiteboard();
+                state.isDrawing = true;
+                const pos = getCanvasCoords(evt);
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+            }
+
+            function moveDraw(evt) {
+                if (!state.isDrawing) return;
+                evt.preventDefault();
+                const pos = getCanvasCoords(evt);
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.strokeStyle = state.isEraser ? "#ffffff" : state.penColor;
+                ctx.lineWidth = state.isEraser ? 18 : 2.5;
+                ctx.stroke();
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+                if (!state.hasDrawing && !state.isEraser) {
+                    state.hasDrawing = true;
+                    renderAutoChecker();
+                }
+            }
+
+            function endDraw() {
+                state.isDrawing = false;
+            }
+
+            function stampShape(kind) {
+                if (canvas.width === 0 || canvas.height === 0) resizeWhiteboard();
+                const cx = Math.floor(canvas.width / 2) + randInt(-40, 40);
+                const cy = Math.floor(canvas.height / 2) + randInt(-30, 30);
+                ctx.strokeStyle = state.penColor;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                if (kind === "box") {
+                    ctx.strokeRect(cx - 55, cy - 24, 110, 48);
+                } else {
+                    ctx.moveTo(cx, cy - 34);
+                    ctx.lineTo(cx + 55, cy);
+                    ctx.lineTo(cx, cy + 34);
+                    ctx.lineTo(cx - 55, cy);
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+                state.hasDrawing = true;
+                renderAutoChecker();
+            }
+
+            // =====================================================================
+            // 10. PROGRESSION DASHBOARD & CHART.JS
+            // =====================================================================
+            function updateDashboardUI() {
+                const total = state.progressHistory.length;
+                document.getElementById("stat-total").textContent = String(total);
+
+                if (total === 0) {
+                    document.getElementById("stat-avg").textContent = "0%";
+                    document.getElementById("stat-latest").textContent = "-";
+                    document.getElementById("chart-empty-state").classList.remove("hidden");
+                    document.getElementById("history-table-body").innerHTML =
+                        '<tr><td colspan="6" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td></tr>';
+                } else {
+                    const avg = Math.round(state.progressHistory.reduce((s, item) => s + item.percentage, 0) / total);
+                    const latest = state.progressHistory[total - 1];
+                    document.getElementById("stat-avg").textContent = `${avg}%`;
+                    document.getElementById("stat-latest").textContent = `${latest.topic} (${latest.marks}m)`;
+                    document.getElementById("chart-empty-state").classList.add("hidden");
+
+                    document.getElementById("history-table-body").innerHTML = state.progressHistory
+                        .slice()
+                        .reverse()
+                        .map((item, idx) => `
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-2 px-3 font-semibold text-gray-700">${total - idx}</td>
+                                <td class="py-2 px-3 text-gray-800">${escapeHtml(item.topic)}</td>
+                                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${item.marks} Marks</span></td>
+                                <td class="py-2 px-3 font-mono font-semibold">${item.score}/${item.marks}</td>
+                                <td class="py-2 px-3 font-bold ${item.percentage >= 70 ? "text-emerald-600" : "text-amber-600"}">${item.percentage}%</td>
+                                <td class="py-2 px-3 text-gray-400">${escapeHtml(item.timestamp)}</td>
+                            </tr>
+                        `)
+                        .join("");
+                }
+
+                renderProgressChart();
+            }
+
+            function renderProgressChart() {
+                const chartCanvas = document.getElementById("progressChart");
+                if (!chartCanvas || typeof Chart === "undefined") return;
+
+                if (state.chartInstance) {
+                    state.chartInstance.destroy();
+                    state.chartInstance = null;
+                }
+
+                if (state.progressHistory.length === 0) return;
+
+                const labels = state.progressHistory.map((item, idx) => `Q${idx + 1} (${item.marks}m)`);
+                const dataPoints = state.progressHistory.map(item => item.percentage);
+
+                state.chartInstance = new Chart(chartCanvas.getContext("2d"), {
+                    type: "line",
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: `${state.profileName}'s Score (%)`,
+                            data: dataPoints,
+                            borderColor: "#2563eb",
+                            backgroundColor: "rgba(37, 99, 235, 0.12)",
+                            borderWidth: 3,
+                            pointBackgroundColor: "#2563eb",
+                            pointRadius: 5,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100,
+                                ticks: { callback: (val) => `${val}%` }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: true }
+                        }
+                    }
+                });
+            }
+
+            // =====================================================================
+            // 11. NAVIGATION & EVENT LISTENERS
+            // =====================================================================
+            function switchMainView(target) {
+                const studyView = document.getElementById("view-study");
+                const dashView = document.getElementById("view-dashboard");
+                const navStudy = document.getElementById("nav-study");
+                const navDash = document.getElementById("nav-dashboard");
+
+                if (target === "dashboard") {
+                    studyView.classList.add("hidden");
+                    dashView.classList.remove("hidden");
+                    navDash.className = "px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition";
+                    navStudy.className = "px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition";
+                    updateDashboardUI();
+                } else {
+                    dashView.classList.add("hidden");
+                    studyView.classList.remove("hidden");
+                    navStudy.className = "px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition";
+                    navDash.className = "px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition";
+                    resizeWhiteboard();
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                updateProfileUI();
+                updateEngineLabel();
+
+                // Main navigation buttons
+                document.getElementById("nav-study").addEventListener("click", () => switchMainView("study"));
+                document.getElementById("nav-dashboard").addEventListener("click", () => switchMainView("dashboard"));
+                document.getElementById("btn-back-study").addEventListener("click", () => switchMainView("study"));
+
+                // Reset progress history
+                document.getElementById("btn-reset-progress").addEventListener("click", () => {
+                    state.progressHistory = [];
+                    safeSetItem("cs_u2_progress_history", "[]");
+                    updateDashboardUI();
+                    showModal("History Cleared", "Your progression chart and attempt history have been reset.");
+                });
+
+                // Workspace tabs (Text Editor / HTML Live Preview / Whiteboard)
+                document.querySelectorAll(".workspace-tab").forEach(tabBtn => {
+                    tabBtn.addEventListener("click", () => {
+                        document.querySelectorAll(".workspace-tab").forEach(b => {
+                            b.classList.remove("tab-active");
+                            b.classList.add("text-gray-500");
+                        });
+                        tabBtn.classList.add("tab-active");
+                        tabBtn.classList.remove("text-gray-500");
+
+                        const targetId = tabBtn.getAttribute("data-target");
+                        document.querySelectorAll(".workspace-panel").forEach(panel => {
+                            panel.classList.add("hidden");
+                        });
+                        document.getElementById(targetId).classList.remove("hidden");
+
+                        if (targetId === "panel-html-preview") {
+                            updateHtmlPreview();
+                        } else if (targetId === "panel-draw") {
+                            resizeWhiteboard();
+                        }
+                    });
+                });
+
+                // Question generation & submission
+                document.getElementById("btn-generate").addEventListener("click", handleGenerateQuestion);
+                document.getElementById("btn-submit").addEventListener("click", handleSubmitAnswer);
+
+                // Live editor typing -> trigger Auto-Checker
+                document.getElementById("answer-editor").addEventListener("input", () => {
+                    renderAutoChecker();
+                });
+
+                // HTML Preview refresh
+                document.getElementById("btn-refresh-preview").addEventListener("click", updateHtmlPreview);
+
+                // Auto-Checker controls
+                document.getElementById("toggle-autocheck").addEventListener("change", (e) => {
+                    state.autoCheckEnabled = e.target.checked;
+                    renderAutoChecker();
+                });
+                document.getElementById("btn-toggle-hints").addEventListener("click", (e) => {
+                    state.showHints = !state.showHints;
+                    e.currentTarget.innerHTML = state.showHints
+                        ? '<i class="fas fa-eye-slash mr-1"></i>Hide Rubric Hints'
+                        : '<i class="fas fa-eye mr-1"></i>Show Rubric Hints';
+                    renderAutoChecker();
+                });
+                document.getElementById("btn-run-autocheck").addEventListener("click", renderAutoChecker);
+                document.getElementById("btn-ai-autocheck").addEventListener("click", handleAIDeepCheck);
+
+                // Whiteboard tools & events
+                document.querySelectorAll(".wb-color").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        state.isEraser = false;
+                        state.penColor = btn.getAttribute("data-color");
+                        document.querySelectorAll(".wb-color").forEach(b => b.classList.replace("border-blue-500", "border-transparent"));
+                        btn.classList.replace("border-transparent", "border-blue-500");
+                    });
+                });
+                document.getElementById("btn-eraser").addEventListener("click", () => {
+                    state.isEraser = true;
+                });
+                document.getElementById("btn-clear-board").addEventListener("click", clearWhiteboard);
+                document.getElementById("btn-stamp-box").addEventListener("click", () => stampShape("box"));
+                document.getElementById("btn-stamp-diamond").addEventListener("click", () => stampShape("diamond"));
+
+                canvas.addEventListener("mousedown", startDraw);
+                canvas.addEventListener("mousemove", moveDraw);
+                window.addEventListener("mouseup", endDraw);
+                canvas.addEventListener("touchstart", startDraw, { passive: false });
+                canvas.addEventListener("touchmove", moveDraw, { passive: false });
+                window.addEventListener("touchend", endDraw);
+                window.addEventListener("resize", resizeWhiteboard);
+
+                // Notice Modal close
+                document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+
+                // API Key Modal controls
+                const apiModal = document.getElementById("api-modal");
+                document.getElementById("btn-api-settings").addEventListener("click", () => {
+                    document.getElementById("input-api-key").value = state.apiKey;
+                    apiModal.classList.remove("hidden");
+                    apiModal.classList.add("flex");
+                });
+                document.getElementById("btn-cancel-api").addEventListener("click", () => {
+                    apiModal.classList.add("hidden");
+                    apiModal.classList.remove("flex");
+                });
+                document.getElementById("btn-clear-api").addEventListener("click", () => {
+                    state.apiKey = "";
+                    safeSetItem("cs_u2_gemini_key", "");
+                    updateEngineLabel();
+                    apiModal.classList.add("hidden");
+                    apiModal.classList.remove("flex");
+                });
+                document.getElementById("btn-save-api").addEventListener("click", () => {
+                    state.apiKey = document.getElementById("input-api-key").value.trim();
+                    safeSetItem("cs_u2_gemini_key", state.apiKey);
+                    updateEngineLabel();
+                    apiModal.classList.add("hidden");
+                    apiModal.classList.remove("flex");
+                });
+
+                // Profile Modal controls
+                const profileModal = document.getElementById("profile-modal");
+                document.getElementById("btn-profile-settings").addEventListener("click", () => {
+                    document.getElementById("input-profile-name").value = state.profileName;
+                    profileModal.classList.remove("hidden");
+                    profileModal.classList.add("flex");
+                });
+                document.getElementById("btn-cancel-profile").addEventListener("click", () => {
+                    profileModal.classList.add("hidden");
+                    profileModal.classList.remove("flex");
+                });
+                document.getElementById("btn-save-profile").addEventListener("click", () => {
+                    const nextName = document.getElementById("input-profile-name").value.trim();
+                    if (nextName) {
+                        state.profileName = nextName;
+                        safeSetItem("cs_u2_profile_name", nextName);
+                        updateProfileUI();
+                        renderProgressChart();
+                    }
+                    profileModal.classList.add("hidden");
+                    profileModal.classList.remove("flex");
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
