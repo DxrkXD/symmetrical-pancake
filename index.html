@@ -7,7 +7,7 @@
     <!-- Tailwind CSS for responsive layout & modern styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js for progression tracking -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
     <!-- Font Awesome icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Inter & JetBrains Mono fonts -->
@@ -26,6 +26,8 @@
             cursor: default;
             touch-action: none;
             display: block;
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
         }
@@ -34,11 +36,18 @@
             color: #ffffff !important;
             border-color: #2563eb !important;
         }
+        .sr-only-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+        body.a11y-font{font-family:Verdana,'Trebuchet MS',sans-serif!important;letter-spacing:.03em;line-height:1.7}
+        body.a11y-contrast{color:#000}
+        body.a11y-contrast .text-gray-400,body.a11y-contrast .text-gray-500,body.a11y-contrast .text-slate-500{color:#1f2937!important}
+        body.a11y-contrast .border-gray-200,body.a11y-contrast .border-gray-300{border-color:#4b5563!important}
+        @media print{header,#unit-bar,#view-study,.no-print{display:none!important}body{height:auto!important;overflow:visible!important}main{overflow:visible!important}}
         .hidden {
             display: none !important;
         }
         .tab-active {
-            border-bottom: 2px solid #2563eb;
+            border-bottom: 2px solid #2563eb !important;
+            border-bottom-color: #2563eb !important;
             color: #2563eb;
             font-weight: 600;
         }
@@ -46,6 +55,7 @@
 </head>
 <body class="min-h-screen lg:h-screen flex flex-col lg:overflow-hidden text-gray-800">
 
+    <div id="sr-announce" class="sr-only-live" role="status" aria-live="polite"></div>
     <!-- Top Navigation Bar -->
     <header class="bg-white shadow-sm z-10 flex-shrink-0 border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
@@ -74,6 +84,9 @@
                     <span id="engine-mode-label" class="hidden md:inline">Rubric + AI Engine</span>
                 </button>
 
+                <button id="btn-extra-time" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Access arrangements: exam extra time">
+                    <i class="fas fa-clock"></i><span id="extra-time-label">Standard time</span>
+                </button>
                 <!-- Student Profile Badge -->
                 <button id="btn-profile-settings" type="button" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-2.5 py-1 rounded-full transition shadow-sm" title="Customize profile name">
                     <span class="avatar-initial w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0 border border-gray-600 select-none">?</span>
@@ -102,7 +115,7 @@
     <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-6 relative">
 
         <!-- Loading Overlay -->
-        <div id="loading-overlay" class="fixed inset-0 bg-white/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center hidden">
+        <div id="loading-overlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center hidden">
             <i class="fas fa-spinner fa-spin text-4xl text-blue-600 mb-3"></i>
             <p id="loading-text" class="text-base font-semibold text-gray-700">Analyzing...</p>
         </div>
@@ -121,17 +134,19 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
+                        <button id="btn-export-csv" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-file-csv mr-1"></i>Export CSV</button>
+                        <button id="btn-print-report" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-print mr-1"></i>Print</button>
                         <button id="btn-reset-progress" type="button" class="px-3 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 text-xs font-semibold rounded-lg transition">
                             <i class="fas fa-rotate-left mr-1"></i>Reset History
                         </button>
-                        <button id="btn-back-study" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition shadow-xs">
+                        <button id="btn-back-study" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition shadow-sm">
                             <i class="fas fa-arrow-left mr-1"></i>Back to Study Room
                         </button>
                     </div>
                 </div>
 
                 <!-- Summary Stat Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
                     <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
                         <div class="text-xs text-blue-600 font-bold uppercase tracking-wide">Total Questions</div>
                         <div id="stat-total" class="text-3xl font-extrabold text-blue-950 mt-1">0</div>
@@ -144,6 +159,17 @@
                         <div class="text-xs text-purple-600 font-bold uppercase tracking-wide">Latest Topic</div>
                         <div id="stat-latest" class="text-lg font-bold text-purple-950 mt-2 truncate">-</div>
                     </div>
+                    <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                        <div class="text-xs text-indigo-600 font-bold uppercase tracking-wide">Avg Time Used</div>
+                        <div id="stat-time" class="text-lg font-bold text-indigo-950 mt-2">—</div>
+                    </div>
+                </div>
+
+                <div id="practice-next" class="mb-4"></div>
+                <!-- Topic Mastery Breakdown -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide mb-3"><i class="fas fa-bullseye text-blue-600 mr-1"></i>Topic Mastery Breakdown</h3>
+                    <div id="mastery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
 
                 <!-- Progression Chart Container -->
@@ -168,12 +194,13 @@
                                     <th class="py-2.5 px-3 font-semibold">Tier</th>
                                     <th class="py-2.5 px-3 font-semibold">Mark</th>
                                     <th class="py-2.5 px-3 font-semibold">Percentage</th>
-                                    <th class="py-2.5 px-3 font-semibold">Time</th>
+                                    <th class="py-2.5 px-3 font-semibold">Time Taken / Allowed</th>
+                                    <th class="py-2.5 px-3 font-semibold">Completed</th>
                                 </tr>
                             </thead>
                             <tbody id="history-table-body" class="divide-y divide-gray-100 bg-white">
                                 <tr>
-                                    <td colspan="6" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td>
+                                    <td colspan="7" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -188,7 +215,7 @@
         <section id="view-study" class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-5 lg:h-full">
 
             <!-- Left Sidebar: Topic Setup & Question Prompt -->
-            <div class="w-full lg:w-[36%] bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-4">
+            <div class="w-full lg:w-[36%] bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col gap-4 lg:overflow-y-auto">
                 <div>
                     <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
                         <i class="fas fa-sliders text-blue-600"></i> Question Generator
@@ -196,7 +223,7 @@
                     <div class="space-y-3">
                         <div>
                             <label id="topic-label" for="topic-select" class="block text-xs font-semibold text-gray-700 mb-1">Unit 1 Topic</label>
-                            <select id="topic-select" class="w-full border-gray-300 rounded-lg shadow-2xs focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
+                            <select id="topic-select" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
                                 <option value="Von Neumann Architecture">Von Neumann Architecture</option>
                                 <option value="Number Systems (Binary, Hex)">Number Systems (Binary, Hex)</option>
                                 <option value="Pseudocode & Algorithms">Pseudocode &amp; Algorithms</option>
@@ -210,16 +237,52 @@
                         </div>
                         <div>
                             <label for="marks-select" class="block text-xs font-semibold text-gray-700 mb-1">Mark Tariff</label>
-                            <select id="marks-select" class="w-full border-gray-300 rounded-lg shadow-2xs focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
+                            <select id="marks-select" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
                                 <option value="2">2 Marker (Define / Calculate)</option>
                                 <option value="4">4 Marker (Explain / Trace)</option>
                                 <option value="8">8 Marker (Analyze / Code / Diagram)</option>
                                 <option value="16">16 Marker (Evaluate / Full System Design)</option>
                             </select>
                         </div>
-                        <button id="btn-generate" type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 shadow-xs">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fas fa-clock text-indigo-600 mr-1"></i>Extra Time (Access Arrangement)</label>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button type="button" data-pct="0" class="et-preset">Std</button>
+                                <button type="button" data-pct="25" class="et-preset">+25%</button>
+                                <button type="button" data-pct="50" class="et-preset">+50%</button>
+                                <button type="button" data-pct="custom" class="et-preset">Custom</button>
+                            </div>
+                        </div>
+                        <button id="btn-generate" type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
                             <i class="fas fa-wand-magic-sparkles"></i> Generate Unlimited Question
                         </button>
+                    </div>
+                </div>
+
+                <!-- Exam Timer -->
+                <div id="timer-card" class="border-t border-gray-200 pt-3">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2"><i class="fas fa-stopwatch text-blue-600"></i>Exam Timer</h3>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-gray-500 cursor-pointer select-none" title="Play a chime when time is up"><input type="checkbox" id="toggle-chime" class="rounded border-gray-300"><i class="fas fa-bell"></i>Chime</label>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                        <div class="flex items-end justify-between gap-2">
+                            <div id="timer-display" class="font-mono text-3xl font-extrabold tabular-nums text-gray-400">--:--</div>
+                            <div class="text-right"><div id="timer-status" class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">No question</div><div id="timer-allotted-label" class="text-[11px] text-gray-500">1 minute per mark</div></div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-2 overflow-hidden"><div id="timer-bar" class="bg-emerald-500 h-2 rounded-full" style="width:100%;transition:width .25s linear"></div></div>
+                        <div class="flex gap-2 mt-2.5">
+                            <button id="btn-timer-toggle" type="button" disabled class="flex-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"><i class="fas fa-play mr-1"></i>Start</button>
+                            <button id="btn-timer-reset" type="button" disabled class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"><i class="fas fa-rotate-left mr-1"></i>Reset</button>
+                        </div>
+                        <div id="timeup-banner" role="alert" class="hidden mt-2.5 bg-red-50 border border-red-200 rounded-lg p-3">
+                            <div class="text-sm font-extrabold text-red-700"><i class="fas fa-bell mr-1"></i>Time's Up!</div>
+                            <p class="text-xs text-red-700 mt-0.5">Your allotted time has ended. The clock keeps running so your exact time is logged.</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <button id="btn-timeup-submit" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Submit Answer Now</button>
+                                <button id="btn-timeup-continue" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-red-300 text-red-700 hover:bg-red-100 text-xs font-semibold">Continue in Overtime</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -232,6 +295,10 @@
                         </span>
                     </div>
                     <div id="question-container" class="flex-1 overflow-y-auto bg-gray-50 p-3.5 rounded-lg border border-gray-200 text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">Click "Generate Unlimited Question" above to start practicing.</div>
+                    <div class="mt-2">
+                        <button id="btn-toggle-markscheme" type="button" class="text-xs px-2.5 py-1 rounded-md bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 font-medium transition"><i class="fas fa-list-check mr-1"></i>Reveal Mark Scheme</button>
+                        <div id="markscheme-drawer" class="hidden mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-gray-800 max-h-64 overflow-y-auto"><div id="markscheme-body"></div></div>
+                    </div>
                 </div>
             </div>
 
@@ -243,8 +310,11 @@
                         <button type="button" class="workspace-tab tab-active px-3 py-2 font-medium text-xs sm:text-sm transition" data-target="panel-text">
                             <i class="fas fa-code mr-1"></i>Text / HTML Editor
                         </button>
+                        <button type="button" class="workspace-tab px-3 py-2 font-medium text-xs sm:text-sm text-gray-500 hover:text-gray-700 transition" data-target="panel-split">
+                            <i class="fas fa-table-columns mr-1"></i>Split Live View
+                        </button>
                         <button type="button" class="workspace-tab px-3 py-2 font-medium text-xs sm:text-sm text-gray-500 hover:text-gray-700 transition" data-target="panel-html-preview">
-                            <i class="fas fa-globe mr-1"></i>HTML Live Preview
+                            <i class="fas fa-globe mr-1"></i>Full Live Preview
                         </button>
                         <button type="button" class="workspace-tab px-3 py-2 font-medium text-xs sm:text-sm text-gray-500 hover:text-gray-700 transition" data-target="panel-draw">
                             <i class="fas fa-pen-ruler mr-1"></i>Whiteboard
@@ -264,18 +334,50 @@
 
                 <!-- Panel 1: Text / HTML / Pseudocode Editor -->
                 <div id="panel-text" class="workspace-panel flex-1 flex flex-col min-h-[200px]">
-                    <textarea id="answer-editor" class="w-full flex-1 min-h-[200px] border border-gray-300 rounded-lg p-3 font-mono text-sm resize-none focus:ring-blue-500 focus:border-blue-500" placeholder="Type your structured answer, HTML markup, or pseudocode here..."></textarea>
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                        <button type="button" class="btn-starter px-2 py-1 bg-white border border-gray-300 hover:bg-blue-50 rounded-md font-medium text-gray-700" data-starter="html"><i class="fab fa-html5 mr-1 text-orange-600"></i>HTML5 Starter</button>
+                        <button type="button" class="btn-starter px-2 py-1 bg-white border border-gray-300 hover:bg-blue-50 rounded-md font-medium text-gray-700" data-starter="pseudo"><i class="fas fa-code mr-1 text-indigo-600"></i>Pseudocode Starter</button>
+                        <span class="text-[11px] text-gray-400 ml-auto hidden sm:inline">Tab = indent • Ctrl/Cmd + Enter = submit</span>
+                    </div>
+                    <textarea id="answer-editor" spellcheck="false" autocapitalize="off" class="w-full flex-1 min-h-[200px] border border-gray-300 rounded-lg p-3 font-mono text-sm resize-none focus:ring-blue-500 focus:border-blue-500" placeholder="Type your structured answer, HTML markup, or pseudocode here..."></textarea>
                 </div>
 
-                <!-- Panel 2: Live HTML Preview -->
-                <div id="panel-html-preview" class="workspace-panel flex-1 flex flex-col hidden min-h-[200px]">
-                    <div class="mb-2 flex items-center justify-between text-xs text-gray-500">
-                        <span>Live rendering of HTML entered in the Text / HTML Editor</span>
-                        <button id="btn-refresh-preview" type="button" class="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md font-medium">
-                            <i class="fas fa-sync-alt mr-1"></i>Refresh Preview
-                        </button>
+                <!-- Panel 1b: Split Live View -->
+                <div id="panel-split" class="workspace-panel flex-1 flex flex-col hidden min-h-[320px]">
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                        <button type="button" class="btn-starter px-2 py-1 bg-white border border-gray-300 hover:bg-blue-50 rounded-md font-medium text-gray-700" data-starter="html"><i class="fab fa-html5 mr-1 text-orange-600"></i>HTML5 Starter</button>
+                        <button type="button" class="btn-starter px-2 py-1 bg-white border border-gray-300 hover:bg-blue-50 rounded-md font-medium text-gray-700" data-starter="pseudo"><i class="fas fa-code mr-1 text-indigo-600"></i>Pseudocode Starter</button>
+                        <span class="ml-auto flex items-center gap-2"><span class="inline-flex rounded-md overflow-hidden border border-gray-300">
+                            <button type="button" class="vp-btn px-2 py-1 bg-white text-gray-700" data-vp="desktop" title="Desktop width"><i class="fas fa-desktop mr-1"></i>Desktop</button>
+                            <button type="button" class="vp-btn px-2 py-1 bg-white text-gray-700 border-l border-gray-300" data-vp="mobile" title="Mobile width (375px)"><i class="fas fa-mobile-screen mr-1"></i>Mobile</button>
+                        </span>
+                        <button type="button" class="btn-refresh px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md font-medium"><i class="fas fa-sync-alt mr-1"></i>Refresh</button></span>
                     </div>
-                    <iframe id="html-preview-frame" title="HTML Live Preview" class="w-full flex-1 min-h-[200px] border border-gray-300 rounded-lg bg-white" sandbox="allow-scripts"></iframe>
+                    <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 min-h-[280px]">
+                        <div id="split-editor-slot" class="flex flex-col min-h-[240px]"></div>
+                        <div class="flex flex-col min-h-[240px]">
+                    <div class="flex-1 min-h-[240px] bg-gray-100 rounded-lg border border-gray-200 overflow-auto flex justify-center">
+                        <iframe id="split-preview-frame" title="HTML Live Preview" class="bg-white border-0" style="width:100%;min-height:240px" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+                    </div>
+                    <div id="preview-error-split" class="hidden mt-2 text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 font-mono break-words"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Full Live HTML Preview -->
+                <div id="panel-html-preview" class="workspace-panel flex-1 flex flex-col hidden min-h-[200px]">
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                        <span>Live rendering of the editor (updates as you type)</span>
+                        <span class="flex items-center gap-2"><span class="inline-flex rounded-md overflow-hidden border border-gray-300">
+                            <button type="button" class="vp-btn px-2 py-1 bg-white text-gray-700" data-vp="desktop" title="Desktop width"><i class="fas fa-desktop mr-1"></i>Desktop</button>
+                            <button type="button" class="vp-btn px-2 py-1 bg-white text-gray-700 border-l border-gray-300" data-vp="mobile" title="Mobile width (375px)"><i class="fas fa-mobile-screen mr-1"></i>Mobile</button>
+                        </span>
+                        <button type="button" class="btn-refresh px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md font-medium"><i class="fas fa-sync-alt mr-1"></i>Refresh</button></span>
+                    </div>
+                    <div class="flex-1 min-h-[240px] bg-gray-100 rounded-lg border border-gray-200 overflow-auto flex justify-center">
+                        <iframe id="html-preview-frame" title="HTML Live Preview" class="bg-white border-0" style="width:100%;min-height:240px" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+                    </div>
+                    <div id="preview-error-full" class="hidden mt-2 text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 font-mono break-words"></div>
                 </div>
 
                 <!-- Panel 3: Interactive Whiteboard -->
@@ -396,7 +498,7 @@
                 <div class="mt-3 pt-3 border-t border-gray-200 flex flex-col gap-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="word-count-label" class="text-xs text-gray-500">0 words • Whiteboard: Empty</span>
-                        <button id="btn-submit" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                        <button id="btn-submit" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
                             <i class="fas fa-paper-plane mr-1.5"></i>Submit Answer for Feedback
                         </button>
                     </div>
@@ -406,6 +508,7 @@
                             <span><i class="fas fa-award text-blue-600 mr-1.5"></i>Examiner Feedback</span>
                             <span id="feedback-score" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm font-bold"></span>
                         </h4>
+                        <div id="feedback-time" class="hidden text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 mb-2"></div>
                         <div id="feedback-text" class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed"></div>
                     </div>
                 </div>
@@ -449,10 +552,43 @@
             </div>
             <label for="input-profile-name" class="block text-xs font-semibold text-gray-700 mb-1">Display Name</label>
             <input id="input-profile-name" type="text" maxlength="24" value="" placeholder="e.g. Alex" autocomplete="off" class="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4 focus:ring-blue-500 focus:border-blue-500">
+            <div id="profile-extra-time-wrap" class="hidden mb-4">
+                <div class="block text-xs font-semibold text-gray-700 mb-1.5"><i class="fas fa-clock text-indigo-600 mr-1"></i>Do you have exam extra time? (optional)</div>
+                <div id="profile-extra-time-picker"></div>
+            </div>
             <p id="profile-name-error" class="hidden text-xs text-red-600 -mt-3 mb-3">Please enter your name to continue.</p>
             <div class="flex gap-2 justify-end">
                 <button id="btn-cancel-profile" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
                 <button id="btn-save-profile" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Save Name</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extra Time (Access Arrangements) Modal -->
+    <div id="extra-time-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-md w-full mx-4">
+            <h3 class="text-lg font-bold text-gray-900 mb-1"><i class="fas fa-clock text-indigo-600 mr-1.5"></i>Exam Extra Time</h3>
+            <p class="text-xs text-gray-500 mb-4">Do you have extra time in exams? Choose your allowance. Question timers (1 minute per mark) adjust instantly, even mid-question.</p>
+            <div id="extra-time-picker" class="mb-4"></div>
+            <div class="border-t border-gray-200 pt-3 mb-4 space-y-1.5 text-xs text-gray-700">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="opt-font"> Readable font &amp; wider spacing</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="opt-contrast"> High-contrast text</label>
+            </div>
+            <div class="flex gap-2 justify-end">
+                <button id="btn-cancel-extra-time" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Close</button>
+                <button id="btn-save-extra-time" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="starter-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+            <h3 class="text-lg font-bold text-gray-900 mb-1">Editor isn't empty</h3>
+            <p class="text-sm text-gray-600 mb-4">Replace your current text with the starter, or insert it at the cursor?</p>
+            <div class="flex flex-wrap gap-2 justify-end">
+                <button id="btn-starter-cancel" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+                <button id="btn-starter-insert" type="button" class="px-3 py-2 text-xs font-semibold bg-gray-200 hover:bg-gray-300 rounded-lg">Insert at cursor</button>
+                <button id="btn-starter-replace" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Replace</button>
             </div>
         </div>
     </div>
@@ -584,7 +720,7 @@
                 }
             }
 
-            function updateHtmlPreview() {
+            function legacyUpdateHtmlPreview() {
                 const frame = document.getElementById("html-preview-frame");
                 const code = document.getElementById("answer-editor").value;
                 if (!frame) return;
@@ -2238,7 +2374,7 @@
                     const matchedPts = (criterion.points || []).filter(p => p.kw.some(k => lower.includes(k))).length;
                     const credited = Math.min(criterion.need, matchedPts);
                     const lenFactor = words >= minWp ? 1 : 0.75;
-                    const earnedP = Math.round(credited * criterion.perPoint * lenFactor * 2) / 2;
+                    const earnedP = Math.min(criterion.maxMarks, Math.max(0, Math.round(credited * criterion.perPoint * lenFactor * 2) / 2));
                     return {
                         earned: earnedP,
                         passed: earnedP >= criterion.maxMarks * 0.8,
@@ -2547,7 +2683,7 @@
                 }
                 const results = question.rubric.map(crit => {
                     const res = evaluateSingleCriterion(crit, answerText, wbItems);
-                    return { ...crit, ...res };
+                    return { ...crit, ...res, earned: Math.max(0, Math.min(crit.maxMarks, res.earned)) };
                 });
 
                 const rawSum = results.reduce((acc, r) => acc + r.earned, 0);
@@ -2682,6 +2818,9 @@
                 const topic = document.getElementById("topic-select").value;
                 const marks = Number(document.getElementById("marks-select").value);
 
+                primeAudio();
+                timerSetIdle();
+                resetMarkSchemeDrawer();
                 document.getElementById("answer-editor").value = "";
                 document.getElementById("feedback-container").classList.add("hidden");
                 clearWhiteboard();
@@ -2737,6 +2876,7 @@ Return strict JSON with keys:
                 }
 
                 renderAutoChecker();
+                startQuestionTimer();
             }
 
             async function handleAIDeepCheck() {
@@ -2797,6 +2937,7 @@ Return strict JSON: {"estimatedScore": number, "summary": string, "nextStep": st
                 }
 
                 const q = state.currentQuestion;
+                const timing = freezeTimerForSubmit();
                 const localEval = evaluateAnswerRubric(q, answerText, state.wbItems);
                 let finalScore = localEval.score;
                 let feedbackLines = localEval.results.map(r =>
@@ -2836,6 +2977,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 const fbContainer = document.getElementById("feedback-container");
                 document.getElementById("feedback-score").textContent = `${finalScore} / ${q.marks} Marks (${percentage}%)`;
                 document.getElementById("feedback-text").textContent = feedbackLines.join("\n\n");
+                showFeedbackTiming(timing);
                 fbContainer.classList.remove("hidden");
                 fbContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -2847,7 +2989,10 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     marks: q.marks,
                     score: finalScore,
                     percentage,
-                    timestamp: timeStr
+                    timestamp: timeStr,
+                    timeTaken: timing ? timing.taken : null,
+                    allotted: timing ? timing.allotted : null,
+                    extraPct: timing ? timing.extraPct : 0
                 });
                 safeSetItem("cs_u2_progress_history", JSON.stringify(state.progressHistory));
             }
@@ -2872,6 +3017,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
             }
 
             function syncDrawingState() {
+                saveDraftSoon();
                 const nextHas = state.wbItems.length > 0;
                 if (state.hasDrawing !== nextHas) {
                     state.hasDrawing = nextHas;
@@ -3235,8 +3381,11 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 const rect = parent.getBoundingClientRect();
                 if (rect.width <= 0 || rect.height <= 0) return;
 
-                canvas.width = Math.floor(rect.width);
-                canvas.height = Math.floor(rect.height);
+                const w = Math.floor(rect.width), h = Math.floor(rect.height);
+                if (canvas.width !== w || canvas.height !== h) {
+                    canvas.width = w;
+                    canvas.height = h;
+                }
                 renderWhiteboard();
             }
 
@@ -3559,7 +3708,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     document.getElementById("stat-latest").textContent = "-";
                     document.getElementById("chart-empty-state").classList.remove("hidden");
                     document.getElementById("history-table-body").innerHTML =
-                        '<tr><td colspan="6" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td></tr>';
+                        '<tr><td colspan="7" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td></tr>';
                 } else {
                     const avg = Math.round(hist.reduce((s, item) => s + item.percentage, 0) / total);
                     const latest = hist[total - 1];
@@ -3577,23 +3726,30 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                                 <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${item.marks} Marks</span></td>
                                 <td class="py-2 px-3 font-mono font-semibold">${item.score}/${item.marks}</td>
                                 <td class="py-2 px-3 font-bold ${item.percentage >= 70 ? "text-emerald-600" : "text-amber-600"}">${item.percentage}%</td>
+                                <td class="py-2 px-3">${timingCell(item)}</td>
                                 <td class="py-2 px-3 text-gray-400">${escapeHtml(item.timestamp)}</td>
                             </tr>
                         `)
                         .join("");
                 }
 
+                renderMasteryGrid();
+                updateDashExtras();
                 renderProgressChart();
             }
 
             function renderProgressChart() {
                 const chartCanvas = document.getElementById("progressChart");
                 if (!chartCanvas || typeof Chart === "undefined") return;
+                if (chartCanvas.offsetParent === null) return; // dashboard hidden; redrawn when shown
 
                 if (state.chartInstance) {
                     state.chartInstance.destroy();
                     state.chartInstance = null;
                 }
+                const stale = Chart.getChart ? Chart.getChart(chartCanvas) : null;
+                if (stale) stale.destroy();
+                chartCanvas.getContext("2d").clearRect(0, 0, chartCanvas.width, chartCanvas.height);
 
                 const hist = unitHistory();
                 if (hist.length === 0) return;
@@ -3606,7 +3762,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     data: {
                         labels,
                         datasets: [{
-                            label: `${state.profileName}'s Score (%)`,
+                            label: `${state.profileName || "Student"}'s Score (%)`,
                             data: dataPoints,
                             borderColor: "#2563eb",
                             backgroundColor: "rgba(37, 99, 235, 0.12)",
@@ -3684,6 +3840,9 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 document.getElementById("feedback-container").classList.add("hidden");
                 document.getElementById("whiteboard-hint").classList.add("hidden");
                 clearWhiteboard();
+                timerSetIdle();
+                resetMarkSchemeDrawer();
+                showFeedbackTiming(null);
                 updateHtmlPreview();
                 renderAutoChecker();
                 if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
@@ -3711,6 +3870,8 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     : "Customize your display name on the header & progression chart.";
                 document.getElementById("btn-save-profile").textContent = profileFirstTime ? "Let's Go" : "Save Name";
                 input.value = profileFirstTime ? "" : state.profileName;
+                document.getElementById("profile-extra-time-wrap").classList.toggle("hidden", !profileFirstTime);
+                if (profileFirstTime) profilePicker.set(state.extraTimePct);
                 modal.classList.remove("hidden");
                 modal.classList.add("flex");
                 setTimeout(() => input.focus(), 50);
@@ -3737,9 +3898,533 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 }
             }
 
+            // =====================================================================
+            // 12. LIVE PREVIEW, STUDY TOOLS, EXTRA TIME & EXAM TIMER
+            // =====================================================================
+            const byId = (id) => document.getElementById(id);
+            state.extraTimePct = Math.min(300, Math.max(0, Math.round(Number(safeGetItem("cs_extra_time_pct", "0"))) || 0));
+            state.extraTimeAsked = safeGetItem("cs_extra_time_asked", "") === "1";
+            state.previewViewport = "desktop";
+            state.chimeOn = safeGetItem("cs_timer_chime", "1") !== "0";
+
+            // ---- Live preview engine (srcdoc, Blob URL fallback, runtime error bridge) ----
+            const previewEntries = [
+                { panel: "panel-html-preview", frame: "html-preview-frame", err: "preview-error-full", token: null, ready: false, blobUrl: null, timer: null },
+                { panel: "panel-split", frame: "split-preview-frame", err: "preview-error-split", token: null, ready: false, blobUrl: null, timer: null }
+            ];
+            let previewSeq = 0, previewDebounce = null;
+            const PREVIEW_EMPTY = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:Inter,system-ui,sans-serif;color:#6b7280;padding:24px;text-align:center"><p>Write HTML in the editor and it appears here live.</p></body></html>';
+
+            function previewBridge(token) {
+                return '<script>(function(){var T=' + JSON.stringify(token) + ';function s(m){m.__csPreview=T;try{parent.postMessage(m,"*")}catch(e){}}' +
+                    'window.addEventListener("error",function(e){s({type:"error",message:(e&&e.message)||"Script error"})});' +
+                    'window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;s({type:"error",message:"Unhandled promise rejection: "+((r&&r.message)||r)})});' +
+                    's({type:"ready"})})();<\/script>';
+            }
+
+            function buildPreviewDoc(code, token) {
+                const bridge = previewBridge(token);
+                if (!code.trim()) code = PREVIEW_EMPTY;
+                if (!/<html[\s>]/i.test(code) && !/<!doctype/i.test(code)) {
+                    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + bridge +
+                        '<style>body{font-family:Inter,system-ui,sans-serif;padding:16px;color:#111827}</style></head><body>' + code + '</body></html>';
+                }
+                if (/<head(\s[^>]*)?>/i.test(code)) return code.replace(/<head(\s[^>]*)?>/i, m => m + bridge);
+                if (/<html(\s[^>]*)?>/i.test(code)) return code.replace(/<html(\s[^>]*)?>/i, m => m + '<head>' + bridge + '</head>');
+                return code.replace(/<!doctype[^>]*>/i, m => m + bridge);
+            }
+
+            function showPreviewError(entry, msg) {
+                const el = byId(entry.err);
+                if (el) { el.textContent = "⚠ " + msg; el.classList.remove("hidden"); }
+            }
+
+            function renderPreviewEntry(entry) {
+                const frame = byId(entry.frame);
+                if (!frame) return;
+                const errEl = byId(entry.err);
+                if (errEl) errEl.classList.add("hidden");
+                clearTimeout(entry.timer);
+                if (entry.blobUrl) { URL.revokeObjectURL(entry.blobUrl); entry.blobUrl = null; }
+                const token = "p" + (++previewSeq);
+                entry.token = token;
+                entry.ready = false;
+                const doc = buildPreviewDoc(byId("answer-editor").value, token);
+                frame.removeAttribute("src");
+                frame.srcdoc = doc;
+                // If the srcdoc never reports in (blocked by host), fall back to a Blob URL
+                entry.timer = setTimeout(() => {
+                    if (entry.token !== token || entry.ready) return;
+                    try {
+                        entry.blobUrl = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+                        frame.removeAttribute("srcdoc");
+                        frame.src = entry.blobUrl;
+                    } catch (e) { showPreviewError(entry, "Could not render preview: " + e.message); }
+                }, 800);
+            }
+
+            function updateHtmlPreview() {
+                previewEntries.forEach(en => {
+                    const p = byId(en.panel);
+                    if (p && !p.classList.contains("hidden")) renderPreviewEntry(en);
+                });
+            }
+            function schedulePreview() {
+                clearTimeout(previewDebounce);
+                previewDebounce = setTimeout(updateHtmlPreview, 150);
+            }
+
+            function applyPreviewViewport() {
+                const mobile = state.previewViewport === "mobile";
+                previewEntries.forEach(en => {
+                    const f = byId(en.frame);
+                    if (f) { f.style.width = mobile ? "375px" : "100%"; f.style.maxWidth = "100%"; f.style.flex = mobile ? "0 0 auto" : "1 1 auto"; }
+                });
+                document.querySelectorAll(".vp-btn").forEach(b => b.classList.toggle("wb-tool-active", b.dataset.vp === state.previewViewport));
+            }
+
+            const STARTERS = {
+                html: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Web Page</title>\n  <style>\n    body { font-family: sans-serif; margin: 0; }\n    header, footer { background: #1e3a8a; color: white; padding: 12px 16px; }\n    main { padding: 16px; }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>Page Heading</h1>\n    <nav><a href="#about" style="color:white">About</a></nav>\n  </header>\n  <main>\n    <section id="about">\n      <h2>About</h2>\n      <p>Write your paragraph here.</p>\n      <ul>\n        <li>First item</li>\n        <li>Second item</li>\n      </ul>\n    </section>\n  </main>\n  <footer><p>&copy; 2026 My Site</p></footer>\n</body>\n</html>\n',
+                pseudo: '// Pseudocode starter\nBEGIN\n  DECLARE total AS INTEGER\n  SET total TO 0\n  FOR i FROM 1 TO 10\n    INPUT value\n    IF value > 0 THEN\n      SET total TO total + value\n    ELSE\n      OUTPUT "Ignored: " + value\n    ENDIF\n  ENDFOR\n  OUTPUT "Total = " + total\nEND\n'
+            };
+
+            function doInsertStarter(kind, replaceAll) {
+                const ed = byId("answer-editor");
+                const text = STARTERS[kind];
+                if (!text) return;
+                if (replaceAll || !ed.value.trim()) {
+                    ed.value = text;
+                } else {
+                    const s = ed.selectionStart == null ? ed.value.length : ed.selectionStart;
+                    const sep = s > 0 && ed.value[s - 1] !== "\n" ? "\n" : "";
+                    ed.setRangeText(sep + text, s, ed.selectionEnd, "end");
+                }
+                ed.dispatchEvent(new Event("input", { bubbles: true }));
+                ed.focus();
+            }
+
+            function onEditorKeydown(evt) {
+                const ed = evt.currentTarget;
+                if (evt.key !== "Tab" || evt.ctrlKey || evt.metaKey || evt.altKey) return;
+                evt.preventDefault();
+                const IND = "  ";
+                const { selectionStart: s, selectionEnd: e, value: v } = ed;
+                if (s === e && !evt.shiftKey) {
+                    ed.setRangeText(IND, s, e, "end");
+                } else {
+                    const ls = v.lastIndexOf("\n", s - 1) + 1;
+                    const block = v.slice(ls, e).split("\n").map(l => evt.shiftKey ? l.replace(/^( {1,2}|\t)/, "") : IND + l).join("\n");
+                    ed.setRangeText(block, ls, e, "select");
+                    ed.setSelectionRange(ls, ls + block.length);
+                }
+                ed.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+
+            function onWorkspacePanelChange(targetId) {
+                const ed = byId("answer-editor"), slot = byId("split-editor-slot"), textPanel = byId("panel-text");
+                if (targetId === "panel-split") { if (ed.parentElement !== slot) slot.appendChild(ed); }
+                else if (ed.parentElement !== textPanel) textPanel.appendChild(ed);
+                if (targetId === "panel-html-preview" || targetId === "panel-split") updateHtmlPreview();
+                else if (targetId === "panel-draw") resizeWhiteboard();
+            }
+
+            // ---- Time formatting & allowance maths ----
+            function fmtClock(sec) {
+                sec = Math.max(0, Math.floor(sec));
+                const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+                return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+            }
+            const computeAllotted = (marks, pct) => Math.round(marks * 60 * (1 + pct / 100));
+            const clampExtra = (v) => { v = Math.round(Number(v)); return isFinite(v) && v > 0 ? Math.min(v, 300) : 0; };
+
+            // ---- Extra-time picker (Standard / +25% / +50% / Custom %) ----
+            const EXTRA_PRESETS = [0, 25, 50];
+            function createExtraTimePicker(host, onChange) {
+                host.innerHTML = '<div class="grid grid-cols-2 gap-2">' +
+                    '<button type="button" data-pct="0" class="et-chip">Standard Time (0%)</button>' +
+                    '<button type="button" data-pct="25" class="et-chip">+25%</button>' +
+                    '<button type="button" data-pct="50" class="et-chip">+50%</button>' +
+                    '<button type="button" data-pct="custom" class="et-chip">Custom %</button></div>' +
+                    '<div class="et-custom hidden mt-2 flex items-center gap-2 text-xs text-gray-700">Extra time: +' +
+                    '<input type="number" min="1" max="300" step="1" class="w-20 border border-gray-300 rounded-lg p-1.5 text-sm" aria-label="Custom extra time percent"> %' +
+                    '<span class="text-gray-400">(e.g. 10, 33, 100)</span></div>' +
+                    '<p class="et-preview mt-2 text-[11px] text-gray-500"></p>';
+                const chips = host.querySelectorAll(".et-chip"), wrap = host.querySelector(".et-custom"), input = host.querySelector("input"), prev = host.querySelector(".et-preview");
+                let value = 0, custom = false;
+                const paint = () => {
+                    chips.forEach(c => {
+                        const k = c.dataset.pct, on = k === "custom" ? custom : (!custom && Number(k) === value);
+                        c.className = "et-chip px-3 py-2 rounded-lg border text-xs font-semibold transition " + (on ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-700 border-gray-300 hover:bg-blue-50");
+                    });
+                    wrap.classList.toggle("hidden", !custom);
+                    prev.textContent = [2, 8, 16].map(m => `${m}-mark: ${fmtClock(m * 60)} → ${fmtClock(computeAllotted(m, value))}`).join("  ·  ");
+                };
+                const api = {
+                    get: () => value,
+                    set: (p) => { value = clampExtra(p); custom = !EXTRA_PRESETS.includes(value); if (custom) input.value = value; paint(); },
+                    showCustom: () => { custom = true; if (!value) value = 10; input.value = value; paint(); input.focus(); if (onChange) onChange(value); }
+                };
+                chips.forEach(c => c.addEventListener("click", () => {
+                    if (c.dataset.pct === "custom") { api.showCustom(); return; }
+                    value = Number(c.dataset.pct); custom = false; paint(); if (onChange) onChange(value);
+                }));
+                input.addEventListener("input", () => { value = clampExtra(input.value); paint(); if (onChange) onChange(value); });
+                paint();
+                return api;
+            }
+            let mainPicker = null, profilePicker = null;
+
+            function updateExtraTimeUI() {
+                const pct = state.extraTimePct;
+                byId("extra-time-label").textContent = pct > 0 ? `+${pct}% time` : "Standard time";
+                document.querySelectorAll(".et-preset").forEach(b => {
+                    const k = b.dataset.pct, on = k === "custom" ? !EXTRA_PRESETS.includes(pct) : Number(k) === pct;
+                    b.className = "et-preset px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition " + (on ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-700 border-gray-300 hover:bg-blue-50");
+                    if (k === "custom") b.textContent = !EXTRA_PRESETS.includes(pct) ? `+${pct}%` : "Custom";
+                });
+            }
+            function applyExtraTime(pct) {
+                state.extraTimePct = clampExtra(pct);
+                state.extraTimeAsked = true;
+                safeSetItem("cs_extra_time_pct", String(state.extraTimePct));
+                safeSetItem("cs_extra_time_asked", "1");
+                updateExtraTimeUI();
+                recalcTimerForExtraTime();
+            }
+            function openExtraTimeModal(customMode) {
+                mainPicker.set(state.extraTimePct);
+                const m = byId("extra-time-modal");
+                m.classList.remove("hidden"); m.classList.add("flex");
+                if (customMode) mainPicker.showCustom();
+            }
+            function closeExtraTimeModal() {
+                const m = byId("extra-time-modal");
+                m.classList.add("hidden"); m.classList.remove("flex");
+                state.extraTimeAsked = true; safeSetItem("cs_extra_time_asked", "1");
+            }
+
+            // ---- Per-question countdown timer ----
+            const timer = { allotted: 0, elapsed: 0, status: "idle", lastTick: 0, handle: null, upShown: false, extraPct: 0 };
+            let audioCtx = null;
+            function primeAudio() {
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (!AC) return;
+                    if (!audioCtx) audioCtx = new AC();
+                    if (audioCtx.state === "suspended") audioCtx.resume();
+                } catch (e) { /* audio is optional */ }
+            }
+            function playChime() {
+                if (!state.chimeOn) return;
+                primeAudio();
+                if (!audioCtx) return;
+                const t0 = audioCtx.currentTime;
+                [880, 1100, 880].forEach((f, i) => {
+                    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = t0 + i * 0.28;
+                    o.frequency.value = f;
+                    g.gain.setValueAtTime(0.0001, t);
+                    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(t); o.stop(t + 0.26);
+                });
+            }
+            function stopTick() { clearInterval(timer.handle); timer.handle = null; }
+            function ensureTick() { if (!timer.handle) timer.handle = setInterval(timerTick, 250); }
+            function timerTick() {
+                const now = performance.now();
+                if (timer.status === "running" || timer.status === "overtime") timer.elapsed += (now - timer.lastTick) / 1000;
+                timer.lastTick = now;
+                if (timer.status === "running" && timer.elapsed >= timer.allotted) {
+                    timer.status = "overtime";
+                    if (!timer.upShown) { timer.upShown = true; byId("timeup-banner").classList.remove("hidden"); playChime(); announce("Time is up."); }
+                }
+                timerAnnounce();
+                if (++saveTick % 8 === 0) saveDraft();
+                renderTimer();
+            }
+            function timerSetIdle() {
+                stopTick();
+                Object.assign(timer, { allotted: 0, elapsed: 0, status: "idle", upShown: false, warned: {} });
+                byId("timeup-banner").classList.add("hidden");
+                renderTimer();
+            }
+            function startQuestionTimer() {
+                setTimeout(saveDraft, 0);
+                const q = state.currentQuestion;
+                if (!q) return;
+                timer.extraPct = state.extraTimePct;
+                timer.allotted = computeAllotted(q.marks, timer.extraPct);
+                Object.assign(timer, { warned: {}, elapsed: 0, status: "running", upShown: false, lastTick: performance.now() });
+                byId("timeup-banner").classList.add("hidden");
+                ensureTick();
+                renderTimer();
+            }
+            function recalcTimerForExtraTime() {
+                const q = state.currentQuestion;
+                if (!q || timer.status === "idle" || timer.status === "done") return;
+                timer.extraPct = state.extraTimePct;
+                timer.allotted = computeAllotted(q.marks, timer.extraPct);
+                if (timer.status === "overtime" && timer.elapsed < timer.allotted) {
+                    timer.status = "running"; timer.upShown = false;
+                    byId("timeup-banner").classList.add("hidden");
+                }
+                renderTimer();
+            }
+            function timerToggle() {
+                setTimeout(saveDraft, 0);
+                if (timer.status === "running" || timer.status === "overtime") { timer.status = "paused"; }
+                else if (timer.status === "paused") { timer.status = "running"; timer.lastTick = performance.now(); ensureTick(); }
+                renderTimer();
+            }
+            function timerReset() {
+                setTimeout(saveDraft, 0);
+                if (timer.status === "idle" || timer.status === "done") return;
+                Object.assign(timer, { elapsed: 0, status: "paused", upShown: false });
+                byId("timeup-banner").classList.add("hidden");
+                renderTimer();
+            }
+            function freezeTimerForSubmit() {
+                setTimeout(saveDraft, 0);
+                if (timer.status === "idle") return null;
+                if (timer.status !== "done") {
+                    if (timer.status === "running" || timer.status === "overtime") timer.elapsed += (performance.now() - timer.lastTick) / 1000;
+                    timer.status = "done"; stopTick();
+                }
+                byId("timeup-banner").classList.add("hidden");
+                renderTimer();
+                return { taken: Math.round(timer.elapsed), allotted: timer.allotted, extraPct: timer.extraPct };
+            }
+            function renderTimer() {
+                const idle = timer.status === "idle";
+                const remaining = timer.allotted - timer.elapsed;
+                const disp = byId("timer-display"), bar = byId("timer-bar"), tog = byId("btn-timer-toggle");
+                const over = !idle && remaining < 0;
+                disp.textContent = idle ? "--:--" : (over ? "+" + fmtClock(-remaining) : fmtClock(Math.ceil(remaining)));
+                const frac = idle || timer.allotted <= 0 ? 1 : Math.max(0, Math.min(1, remaining / timer.allotted));
+                disp.className = "font-mono text-3xl font-extrabold tabular-nums " + (idle ? "text-gray-400" : over ? "text-red-600" : frac < 0.2 ? "text-red-600" : frac < 0.5 ? "text-amber-600" : "text-gray-900");
+                bar.style.width = (frac * 100) + "%";
+                bar.className = "h-2 rounded-full " + (over ? "bg-red-500 animate-pulse" : frac < 0.2 ? "bg-red-500" : frac < 0.5 ? "bg-amber-500" : "bg-emerald-500");
+                const labels = { idle: "No question", running: "Running", paused: timer.elapsed === 0 ? "Ready" : "Paused", overtime: "Overtime", done: "Submitted" };
+                byId("timer-status").textContent = labels[timer.status];
+                const q = state.currentQuestion;
+                byId("timer-allotted-label").textContent = idle || !q ? "1 minute per mark" :
+                    `Allowed ${fmtClock(timer.allotted)}` + (timer.extraPct > 0 ? ` (${fmtClock(q.marks * 60)} + ${timer.extraPct}%)` : "");
+                const active = timer.status === "running" || timer.status === "overtime";
+                tog.disabled = idle || timer.status === "done";
+                tog.innerHTML = active ? '<i class="fas fa-pause mr-1"></i>Pause' : `<i class="fas fa-play mr-1"></i>${timer.elapsed > 0 ? "Resume" : "Start"}`;
+                byId("btn-timer-reset").disabled = idle || timer.status === "done";
+            }
+            function describeTiming(t) {
+                if (!t) return "";
+                const diff = t.taken - t.allotted;
+                return `⏱ Time taken: ${fmtClock(t.taken)} of ${fmtClock(t.allotted)} allowed` + (t.extraPct > 0 ? ` (includes +${t.extraPct}% extra time)` : "") +
+                    (diff > 0 ? ` — ${fmtClock(diff)} over time` : ` — ${fmtClock(-diff)} to spare`);
+            }
+            function showFeedbackTiming(t) {
+                const el = byId("feedback-time");
+                el.textContent = describeTiming(t);
+                el.classList.toggle("hidden", !t);
+            }
+            function timingCell(item) {
+                if (typeof item.timeTaken !== "number") return '<span class="text-gray-300">—</span>';
+                const over = item.timeTaken > item.allotted;
+                return `<span class="font-mono ${over ? "text-red-600 font-semibold" : "text-gray-700"}">${fmtClock(item.timeTaken)} / ${fmtClock(item.allotted)}</span>` +
+                    (item.extraPct > 0 ? ` <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">+${item.extraPct}%</span>` : "") +
+                    (over ? ' <span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 text-[10px] font-semibold">Overtime</span>' : "");
+            }
+
+            // ---- Mark scheme / model answer drawer ----
+            function resetMarkSchemeDrawer() {
+                byId("markscheme-drawer").classList.add("hidden");
+                byId("btn-toggle-markscheme").innerHTML = '<i class="fas fa-list-check mr-1"></i>Reveal Mark Scheme';
+            }
+            function renderMarkScheme() {
+                const q = state.currentQuestion;
+                const flat = (a) => (a || []).map(x => Array.isArray(x) ? x.slice(0, 3).join(" / ") : String(x));
+                byId("markscheme-body").innerHTML = `<div class="font-bold mb-1.5">${q.marks}-mark scheme — model answer outline</div>` + q.rubric.map(c => {
+                    let extra = "";
+                    if (c.points) extra = `<ul class="list-disc pl-4 mt-0.5 text-gray-700">${c.points.map(p => `<li>${escapeHtml(p.t)}</li>`).join("")}</ul><div class="text-[11px] text-gray-500 mt-0.5">Any ${c.need} valid point(s) × ${c.perPoint} mark(s).</div>`;
+                    else if (c.requiredTags) extra = `<div class="text-gray-700">Must include: ${escapeHtml(c.requiredTags.map(t => "<" + t + ">").join(" "))}</div>`;
+                    else if (c.anyTags) extra = `<div class="text-gray-700">Any of: ${escapeHtml(c.anyTags.map(t => "<" + t + ">").join(" "))}</div>`;
+                    else if (c.keywords) extra = `<div class="text-gray-700">Diagram should show: ${escapeHtml(flat(c.keywords).join(", "))}</div>`;
+                    else if (c.groups && c.groups.length) extra = `<div class="text-gray-700">Look for: ${escapeHtml(flat(c.groups).join("  +  "))}</div>`;
+                    return `<div class="mb-2 pb-2 border-b border-amber-200 last:border-0"><div class="flex justify-between gap-2 font-semibold"><span>${escapeHtml(c.label)}</span><span class="font-mono flex-shrink-0">[${c.maxMarks}m]</span></div><div class="text-gray-600">${escapeHtml(c.hint || "")}</div>${extra}</div>`;
+                }).join("");
+            }
+            function toggleMarkScheme() {
+                if (!state.currentQuestion) { showModal("Generate a Question First", "Generate a question before revealing its mark scheme."); return; }
+                const d = byId("markscheme-drawer"), open = d.classList.contains("hidden");
+                if (open) renderMarkScheme();
+                d.classList.toggle("hidden", !open);
+                byId("btn-toggle-markscheme").innerHTML = open ? '<i class="fas fa-eye-slash mr-1"></i>Hide Mark Scheme' : '<i class="fas fa-list-check mr-1"></i>Reveal Mark Scheme';
+            }
+
+            // ---- Dashboard: topic mastery breakdown ----
+            function renderMasteryGrid() {
+                const host = byId("mastery-grid");
+                if (!host) return;
+                const hist = unitHistory();
+                const topics = (UNIT_OPTIONS[state.unit] || []).map(o => o.value);
+                hist.forEach(h => { if (!topics.includes(h.topic)) topics.push(h.topic); });
+                host.innerHTML = topics.map(t => {
+                    const rows = hist.filter(h => h.topic === t);
+                    const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.percentage, 0) / rows.length) : 0;
+                    const lvl = !rows.length ? ["Not attempted", "bg-gray-300", "text-gray-500"] : avg >= 80 ? ["Mastered", "bg-emerald-500", "text-emerald-700"] : avg >= 60 ? ["Secure", "bg-blue-500", "text-blue-700"] : avg >= 40 ? ["Developing", "bg-amber-500", "text-amber-700"] : ["Needs work", "bg-red-500", "text-red-700"];
+                    return `<div class="bg-white border border-gray-200 rounded-lg p-3"><div class="flex justify-between gap-2 text-xs"><span class="font-semibold text-gray-800 truncate">${escapeHtml(t)}</span><span class="font-bold ${lvl[2]} flex-shrink-0">${rows.length ? avg + "%" : "—"}</span></div><div class="w-full bg-gray-100 rounded-full h-2 mt-1.5 overflow-hidden"><div class="${lvl[1]} h-2 rounded-full" style="width:${avg}%"></div></div><div class="flex justify-between text-[11px] text-gray-500 mt-1"><span>${lvl[0]}</span><span>${rows.length} attempt${rows.length === 1 ? "" : "s"}</span></div></div>`;
+                }).join("");
+            }
+
+            // ---- Wire everything up ----
+            // ---- Draft autosave & timer resume ----
+            let saveTick = 0, saveDebounce = null;
+            function saveDraft() {
+                if (!state.currentQuestion) return;
+                try {
+                    safeSetItem("cs_draft_v1", JSON.stringify({
+                        unit: state.unit, q: state.currentQuestion, answer: byId("answer-editor").value, wb: state.wbItems,
+                        t: { allotted: timer.allotted, elapsed: timer.elapsed, status: timer.status, upShown: timer.upShown, extraPct: timer.extraPct, savedAt: Date.now() }
+                    }));
+                } catch (e) { /* storage full or unavailable */ }
+            }
+            function saveDraftSoon() { clearTimeout(saveDebounce); saveDebounce = setTimeout(saveDraft, 400); }
+            function restoreDraft() {
+                let d = null;
+                try { d = JSON.parse(safeGetItem("cs_draft_v1", "") || "null"); } catch (e) { return; }
+                if (!d || d.unit !== state.unit || !d.q || !Array.isArray(d.q.rubric)) return;
+                state.currentQuestion = d.q;
+                byId("question-container").textContent = d.q.prompt;
+                byId("whiteboard-hint").classList.toggle("hidden", !d.q.whiteboardRecommended);
+                byId("answer-editor").value = d.answer || "";
+                state.wbItems = Array.isArray(d.wb) ? d.wb : [];
+                const t = d.t || {};
+                Object.assign(timer, { allotted: t.allotted || 0, elapsed: t.elapsed || 0, status: t.status || "idle", upShown: !!t.upShown, extraPct: t.extraPct || 0, warned: {}, lastTick: performance.now() });
+                if (timer.status === "running" || timer.status === "overtime") {
+                    timer.elapsed += Math.max(0, (Date.now() - (t.savedAt || Date.now())) / 1000); // time keeps passing while the page is closed
+                    ensureTick();
+                    if (timer.elapsed >= timer.allotted) { timer.status = "overtime"; if (!timer.upShown) timer.upShown = true; byId("timeup-banner").classList.remove("hidden"); }
+                }
+                renderWhiteboard(); renderTimer(); renderAutoChecker(); updateHtmlPreview();
+            }
+
+            // ---- Accessibility ----
+            function announce(msg) {
+                const el = byId("sr-announce");
+                el.textContent = "";
+                setTimeout(() => { el.textContent = msg; }, 50);
+            }
+            function timerAnnounce() {
+                if (timer.status !== "running") return;
+                const rem = timer.allotted - timer.elapsed;
+                [300, 60].forEach(th => {
+                    if (rem <= th && !timer.warned[th] && timer.allotted > th * 1.5) { timer.warned[th] = true; announce(`${th / 60} minute${th > 60 ? "s" : ""} remaining.`); }
+                });
+            }
+            function applyA11yPrefs() {
+                document.body.classList.toggle("a11y-font", safeGetItem("cs_a11y_font", "0") === "1");
+                document.body.classList.toggle("a11y-contrast", safeGetItem("cs_a11y_contrast", "0") === "1");
+            }
+
+            // ---- Dashboard extras: time stat, practise-next, exports ----
+            function updateDashExtras() {
+                const hist = unitHistory();
+                const timed = hist.filter(h => typeof h.timeTaken === "number" && h.allotted > 0);
+                byId("stat-time").textContent = timed.length ? Math.round(timed.reduce((s, h) => s + h.timeTaken / h.allotted, 0) / timed.length * 100) + "% of allowed" : "—";
+                const pn = byId("practice-next");
+                const topics = (UNIT_OPTIONS[state.unit] || []).map(o => o.value);
+                const avg = (tp) => { const r = hist.filter(h => h.topic === tp); return r.length ? r.reduce((s, x) => s + x.percentage, 0) / r.length : -1; };
+                const pick = topics.map(tp => ({ tp, a: avg(tp) })).sort((x, y) => x.a - y.a)[0];
+                if (!pick) { pn.innerHTML = ""; return; }
+                pn.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 text-xs"><span><i class="fas fa-bullseye text-indigo-600 mr-1"></i>Practise next: <b>${escapeHtml(pick.tp)}</b> <span class="text-indigo-700">(${pick.a < 0 ? "not attempted yet" : Math.round(pick.a) + "% average"})</span></span><button id="btn-practice-next" type="button" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Start a 4-mark question</button></div>`;
+                byId("btn-practice-next").addEventListener("click", () => {
+                    switchMainView("study");
+                    byId("topic-select").value = pick.tp;
+                    byId("marks-select").value = "4";
+                    handleGenerateQuestion();
+                });
+            }
+            function exportCsv() {
+                const safe = (v) => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+                const rows = [["Unit", "Topic", "Marks", "Score", "Percentage", "Time taken (s)", "Time allowed (s)", "Extra time %", "Completed"]];
+                state.progressHistory.forEach(h => rows.push([h.unit || 2, h.topic, h.marks, h.score, h.percentage, h.timeTaken, h.allotted, h.extraPct || 0, h.timestamp]));
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(safe).join(",")).join("\r\n")], { type: "text/csv" }));
+                a.download = (state.profileName || "student").replace(/[^\w-]+/g, "_") + "-progress.csv";
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }
+            let pendingStarter = null;
+            function insertStarter(kind) {
+                if (!byId("answer-editor").value.trim()) { doInsertStarter(kind, true); return; }
+                pendingStarter = kind;
+                const m = byId("starter-modal"); m.classList.remove("hidden"); m.classList.add("flex");
+            }
+            function closeStarterModal(mode) {
+                const m = byId("starter-modal"); m.classList.add("hidden"); m.classList.remove("flex");
+                if (mode && pendingStarter) doInsertStarter(pendingStarter, mode === "replace");
+                pendingStarter = null;
+            }
+
+            function initNewFeatures() {
+                const ed = byId("answer-editor");
+                ed.addEventListener("keydown", onEditorKeydown);
+                document.querySelectorAll(".btn-starter").forEach(b => b.addEventListener("click", () => insertStarter(b.dataset.starter)));
+                document.querySelectorAll(".btn-refresh").forEach(b => b.addEventListener("click", updateHtmlPreview));
+                document.querySelectorAll(".vp-btn").forEach(b => b.addEventListener("click", () => { state.previewViewport = b.dataset.vp; applyPreviewViewport(); }));
+                applyPreviewViewport();
+                window.addEventListener("message", (e) => {
+                    const d = e.data;
+                    if (!d || typeof d !== "object" || !d.__csPreview) return;
+                    previewEntries.forEach(en => {
+                        const f = byId(en.frame);
+                        if (!f || e.source !== f.contentWindow || d.__csPreview !== en.token) return;
+                        if (d.type === "ready") { en.ready = true; clearTimeout(en.timer); }
+                        else if (d.type === "error") showPreviewError(en, "Runtime error: " + d.message);
+                    });
+                });
+                window.addEventListener("keydown", (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !byId("view-study").classList.contains("hidden")) { e.preventDefault(); handleSubmitAnswer(); }
+                });
+                if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => resizeWhiteboard()).observe(canvas.parentElement);
+
+                byId("btn-timer-toggle").addEventListener("click", timerToggle);
+                byId("btn-timer-reset").addEventListener("click", timerReset);
+                byId("btn-timeup-submit").addEventListener("click", handleSubmitAnswer);
+                byId("btn-timeup-continue").addEventListener("click", () => byId("timeup-banner").classList.add("hidden"));
+                const chime = byId("toggle-chime");
+                chime.checked = state.chimeOn;
+                chime.addEventListener("change", () => { state.chimeOn = chime.checked; safeSetItem("cs_timer_chime", chime.checked ? "1" : "0"); if (chime.checked) primeAudio(); });
+                byId("btn-toggle-markscheme").addEventListener("click", toggleMarkScheme);
+
+                mainPicker = createExtraTimePicker(byId("extra-time-picker"));
+                profilePicker = createExtraTimePicker(byId("profile-extra-time-picker"));
+                byId("btn-extra-time").addEventListener("click", () => openExtraTimeModal(false));
+                byId("btn-cancel-extra-time").addEventListener("click", closeExtraTimeModal);
+                byId("btn-save-extra-time").addEventListener("click", () => { applyExtraTime(mainPicker.get()); closeExtraTimeModal(); });
+                document.querySelectorAll(".et-preset").forEach(b => b.addEventListener("click", () => {
+                    if (b.dataset.pct === "custom") openExtraTimeModal(true); else applyExtraTime(Number(b.dataset.pct));
+                }));
+                updateExtraTimeUI();
+                renderTimer();
+                byId("btn-export-csv").addEventListener("click", exportCsv);
+                byId("btn-print-report").addEventListener("click", () => window.print());
+                byId("btn-starter-cancel").addEventListener("click", () => closeStarterModal(null));
+                byId("btn-starter-insert").addEventListener("click", () => closeStarterModal("insert"));
+                byId("btn-starter-replace").addEventListener("click", () => closeStarterModal("replace"));
+                [["opt-font", "cs_a11y_font"], ["opt-contrast", "cs_a11y_contrast"]].forEach(([id, key]) => {
+                    const c = byId(id);
+                    c.checked = safeGetItem(key, "0") === "1";
+                    c.addEventListener("change", () => { safeSetItem(key, c.checked ? "1" : "0"); applyA11yPrefs(); });
+                });
+                applyA11yPrefs();
+                window.addEventListener("beforeunload", saveDraft);
+                document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraft(); });
+            }
+
             document.addEventListener("DOMContentLoaded", () => {
                 updateProfileUI();
                 updateEngineLabel();
+                initNewFeatures();
 
                 // Unit 2 topics come from the original dropdown; Unit 1 topics come from the slide bank
                 UNIT_OPTIONS[2] = Array.from(document.getElementById("topic-select").options).map(o => ({ value: o.value, text: o.textContent }));
@@ -3747,10 +4432,13 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     btn.addEventListener("click", () => setUnit(Number(btn.getAttribute("data-unit"))));
                 });
                 applyUnitUI();
+                restoreDraft();
 
                 // First visit: ask for the student's name
                 if (!state.profileName) {
                     openProfileModal(true);
+                } else if (!state.extraTimeAsked) {
+                    openExtraTimeModal(false);
                 }
 
                 // Main navigation buttons
@@ -3782,11 +4470,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                         });
                         document.getElementById(targetId).classList.remove("hidden");
 
-                        if (targetId === "panel-html-preview") {
-                            updateHtmlPreview();
-                        } else if (targetId === "panel-draw") {
-                            resizeWhiteboard();
-                        }
+                        onWorkspacePanelChange(targetId);
                     });
                 });
 
@@ -3796,11 +4480,12 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
 
                 // Live editor typing -> trigger Auto-Checker
                 document.getElementById("answer-editor").addEventListener("input", () => {
+                    schedulePreview();
+                    saveDraftSoon();
                     renderAutoChecker();
                 });
 
                 // HTML Preview refresh
-                document.getElementById("btn-refresh-preview").addEventListener("click", updateHtmlPreview);
 
                 // Auto-Checker controls
                 document.getElementById("toggle-autocheck").addEventListener("change", (e) => {
@@ -3957,6 +4642,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                         closeProfileModal();
                         return;
                     }
+                    if (profileFirstTime) applyExtraTime(profilePicker.get());
                     state.profileName = nextName;
                     safeSetItem("cs_u2_profile_name", nextName);
                     profileFirstTime = false;
