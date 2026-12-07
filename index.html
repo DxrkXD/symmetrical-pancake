@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CS Unit 2 Mastery — Study Platform</title>
+    <title>CS Unit 1 &amp; 2 Mastery — Study Platform</title>
     <!-- Tailwind CSS for responsive layout & modern styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js for progression tracking -->
@@ -54,7 +54,7 @@
                     <i class="fas fa-laptop-code text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-xl font-bold text-gray-900 leading-tight">CS Unit 2 Mastery</h1>
+                    <h1 class="text-base sm:text-xl font-bold text-gray-900 leading-tight">CS Unit <span id="header-unit-num">1</span> Mastery</h1>
                     <p class="hidden sm:block text-[11px] text-gray-500">Exam Practice, Whiteboard &amp; Live Rubric Checker</p>
                 </div>
             </div>
@@ -74,23 +74,29 @@
                     <span id="engine-mode-label" class="hidden md:inline">Rubric + AI Engine</span>
                 </button>
 
-                <!-- Student Profile Badge (DxrkXD) -->
+                <!-- Student Profile Badge -->
                 <button id="btn-profile-settings" type="button" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-2.5 py-1 rounded-full transition shadow-sm" title="Customize profile name">
-                    <svg class="w-6 h-6 rounded-full bg-black flex-shrink-0 border border-gray-600" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                        <circle cx="18" cy="18" r="18" fill="#050507"/>
-                        <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
-                        <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                        <circle cx="18" cy="18" r="5.5" fill="#000000"/>
-                        <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
-                    </svg>
+                    <span class="avatar-initial w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0 border border-gray-600 select-none">?</span>
                     <div class="text-left leading-tight pr-1">
-                        <div id="header-profile-name" class="text-xs font-bold text-white">DxrkXD</div>
+                        <div id="header-profile-name" class="text-xs font-bold text-white">Student</div>
                         <div id="user-status" class="text-[10px] text-emerald-400">Ready</div>
                     </div>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- Unit Tabs -->
+    <div id="unit-bar" class="bg-white border-b border-gray-200 flex-shrink-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1">
+            <button id="unit-tab-1" type="button" data-unit="1" class="unit-tab px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 transition border-b-2 border-transparent">
+                <i class="fas fa-globe mr-1.5"></i>Unit 1 <span class="hidden sm:inline text-[11px] font-normal text-gray-400 ml-1">Online Services, Networks &amp; Data</span>
+            </button>
+            <button id="unit-tab-2" type="button" data-unit="2" class="unit-tab px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 transition border-b-2 border-transparent">
+                <i class="fas fa-microchip mr-1.5"></i>Unit 2 <span class="hidden sm:inline text-[11px] font-normal text-gray-400 ml-1">Systems &amp; Programming</span>
+            </button>
+        </div>
+    </div>
 
     <!-- Main Content Area -->
     <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-6 relative">
@@ -108,16 +114,10 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                     <div class="flex items-center gap-3">
-                        <svg class="w-12 h-12 rounded-full bg-black flex-shrink-0 border-2 border-gray-800 shadow" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                            <circle cx="18" cy="18" r="18" fill="#050507"/>
-                            <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
-                            <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                            <circle cx="18" cy="18" r="5.5" fill="#000000"/>
-                            <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
-                        </svg>
+                        <span class="avatar-initial w-12 h-12 rounded-full bg-blue-600 text-white text-xl font-bold flex items-center justify-center flex-shrink-0 border border-gray-600 select-none">?</span>
                         <div>
-                            <h2 class="text-2xl font-bold text-gray-900"><span id="dashboard-profile-name">DxrkXD</span>'s Progression</h2>
-                            <p class="text-gray-500 text-sm">Performance tracker across Unit 2 topics and 2, 4, 8, and 16-mark questions.</p>
+                            <h2 class="text-2xl font-bold text-gray-900"><span id="dashboard-profile-name">Student</span>'s Progression</h2>
+                            <p id="dashboard-subtitle" class="text-gray-500 text-sm">Performance tracker across Unit 1 topics and 2, 4, 8, and 16-mark questions.</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -195,7 +195,7 @@
                     </h3>
                     <div class="space-y-3">
                         <div>
-                            <label for="topic-select" class="block text-xs font-semibold text-gray-700 mb-1">Unit 2 Topic</label>
+                            <label id="topic-label" for="topic-select" class="block text-xs font-semibold text-gray-700 mb-1">Unit 1 Topic</label>
                             <select id="topic-select" class="w-full border-gray-300 rounded-lg shadow-2xs focus:ring-blue-500 focus:border-blue-500 p-2 text-sm border bg-white">
                                 <option value="Von Neumann Architecture">Von Neumann Architecture</option>
                                 <option value="Number Systems (Binary, Hex)">Number Systems (Binary, Hex)</option>
@@ -441,20 +441,15 @@
     <div id="profile-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
         <div class="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
             <div class="flex items-center gap-3 mb-3">
-                <svg class="w-10 h-10 rounded-full bg-black flex-shrink-0 border border-gray-700" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                    <circle cx="18" cy="18" r="18" fill="#050507"/>
-                    <ellipse cx="18" cy="20" rx="13" ry="3.5" transform="rotate(-12 18 20)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.85"/>
-                    <path d="M10 18.5C10 13.5 13.6 10 18 10C22.4 10 26 13.5 26 18.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="18" cy="18" r="5.5" fill="#000000"/>
-                    <path d="M13 22.5C15.5 24 20.5 24 23 22" stroke="#d1d5db" stroke-width="1" stroke-linecap="round" stroke-opacity="0.7"/>
-                </svg>
+                <span class="avatar-initial w-10 h-10 rounded-full bg-blue-600 text-white text-base font-bold flex items-center justify-center flex-shrink-0 border border-gray-600 select-none">?</span>
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900">Student Profile</h3>
-                    <p class="text-xs text-gray-500">Customize your display name on the header &amp; progression chart.</p>
+                    <h3 id="profile-modal-title" class="text-lg font-bold text-gray-900">Student Profile</h3>
+                    <p id="profile-modal-sub" class="text-xs text-gray-500">Customize your display name on the header &amp; progression chart.</p>
                 </div>
             </div>
             <label for="input-profile-name" class="block text-xs font-semibold text-gray-700 mb-1">Display Name</label>
-            <input id="input-profile-name" type="text" maxlength="24" value="DxrkXD" class="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4 focus:ring-blue-500 focus:border-blue-500">
+            <input id="input-profile-name" type="text" maxlength="24" value="" placeholder="e.g. Alex" autocomplete="off" class="w-full border border-gray-300 rounded-lg p-2 text-sm mb-4 focus:ring-blue-500 focus:border-blue-500">
+            <p id="profile-name-error" class="hidden text-xs text-red-600 -mt-3 mb-3">Please enter your name to continue.</p>
             <div class="flex gap-2 justify-end">
                 <button id="btn-cancel-profile" type="button" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
                 <button id="btn-save-profile" type="button" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">Save Name</button>
@@ -492,7 +487,9 @@
             // 2. APPLICATION STATE
             // =====================================================================
             const state = {
-                profileName: safeGetItem("cs_u2_profile_name", "DxrkXD"),
+                profileName: safeGetItem("cs_u2_profile_name", ""),
+                unit: Number(safeGetItem("cs_active_unit", "1")) === 2 ? 2 : 1,
+                u1Last: {},
                 apiKey: safeGetItem("cs_u2_gemini_key", ""),
                 currentQuestion: null,
                 showHints: false,
@@ -567,8 +564,12 @@
             function updateProfileUI() {
                 const headerName = document.getElementById("header-profile-name");
                 const dashName = document.getElementById("dashboard-profile-name");
-                if (headerName) headerName.textContent = state.profileName;
-                if (dashName) dashName.textContent = state.profileName;
+                const shown = state.profileName || "Student";
+                if (headerName) headerName.textContent = shown;
+                if (dashName) dashName.textContent = shown;
+                document.querySelectorAll(".avatar-initial").forEach(el => {
+                    el.textContent = shown.charAt(0).toUpperCase();
+                });
             }
 
             function updateEngineLabel() {
@@ -616,10 +617,1026 @@
                 return (num & 0xff).toString(16).toUpperCase().padStart(2, "0");
             }
 
+            const U1_BANK = [
+                {
+                    n: "Online Services & SaaS", t: "online services",
+                    sc: ["a high-street bank", "a college", "a small business", "a local council"],
+                    A: ["types of online service", [
+                        "Communication services such as email, instant messaging and social networking::communication|email|instant messag|social network",
+                        "Real-time information services such as train timetables, news and traffic reports::real-time|real time|timetable|traffic|news|live update",
+                        "Commerce services such as online banking, shopping and auction sites::commerce|banking|shopping|auction|retail|ebay",
+                        "Government services such as online tax returns and e-voting::government|tax return|e-voting|voting|council",
+                        "Education services such as online learning, training and VLEs::education|training|vle|online learning|moodle",
+                        "Business services such as video conferencing and collaborative working::business service|video conferenc|collaborat|teleworking",
+                        "Entertainment services such as streaming, online gaming and radio::entertainment|streaming|gaming|games|radio|music",
+                        "Download services such as legally buying music, films and software::download|itunes|buy music|films",
+                        "Software as a Service, where applications are used from the cloud::software as a service|saas|software on demand"]],
+                    B: ["advantages of using online services", [
+                        "Convenient - can be used from home at any time without travelling::convenien|24/7|any time|anytime|from home|without leaving|without travel",
+                        "Quicker and easier than traditional methods::quicker|faster|easier|instant|speed",
+                        "Can be accessed on the move using mobile devices::on the move|mobile|anywhere|tablet|smartphone",
+                        "Many services are free or cheap to join::free|cheap|low cost|save money|saves money",
+                        "Global reach lets people communicate and trade worldwide::global|worldwide|international|around the world",
+                        "Information is up to date, helping people plan::up-to-date|up to date|latest|plan their",
+                        "Saves businesses travel time and costs::travel|save time|saves time|reduce cost"]],
+                    C: ["disadvantages of using online services", [
+                        "Needs an Internet connection or mobile signal::internet connection|connection|signal|no internet|wifi",
+                        "Fraud, scams and criminals target online services::fraud|scam|criminal|hack|identity theft|phishing",
+                        "Downtime makes services unreliable::downtime|crash|unreliable|unavailable|goes down|offline",
+                        "Digital divide - not everyone is online or confident using computers::digital divide|not everyone|elderly|confident|skills",
+                        "Streaming and large downloads need a fast connection and can buffer::fast connection|buffer|slow connection|bandwidth",
+                        "Trolls, cyberbullies and inappropriate material::troll|bully|inappropriate|cyberbull",
+                        "Staff training and set-up costs for businesses::training|set-up|set up|setup cost",
+                        "Online retail harms high streets and town centres::high street|town centre|shops close"]],
+                    c: [
+                        { q: "Software as a Service (SaaS) is used by many businesses. Explain two advantages to a company of using SaaS.", m: 4, c: [
+                            { l: "Two advantages of SaaS, explained", n: 2, p: 2, pts: [
+                                "No need for powerful in-house servers or network, saving money::in-house|servers|saves money|save money|hardware|cost",
+                                "Staff can access the software on many devices, including on the move::devices|on the move|anywhere|mobile",
+                                "The software updates automatically::automatic|update",
+                                "The company can pick a price plan that suits its needs::price plan|pay for|subscription|pay monthly|plan that"] }] },
+                        { q: "Give two reasons why a user may use a download service to acquire software instead of more traditional methods.", m: 2, c: [
+                            { l: "Two valid reasons", n: 2, p: 1, pts: [
+                                "Quicker than waiting for DVDs in the post::quick|fast|wait|post|delivery",
+                                "Automatic updates are available online rather than on a disc::update",
+                                "Reliable download from a reputable source::reliable|reputable|trusted|safe",
+                                "Can be re-downloaded on a new device::redownload|re-download|new device|change device",
+                                "Convenient - no need to leave home::convenien|leave home|from home"] }] },
+                        { q: "Online tax returns are an example of one type of online service. Name this type and describe three benefits of it to the public.", m: 4, c: [
+                            { l: "Names it as a government service", m: 1, g: [["government", "e-government", "public service"]], h: "It is a government service." },
+                            { l: "Three benefits described", n: 3, p: 1, pts: [
+                                "Quicker and easier than paper forms::quick|easier|faster|simple",
+                                "Mistakes can be checked automatically::mistake|error|check|automatic",
+                                "Can be done from home at any time without visiting council offices or the post office::home|any time|anytime|24|without visiting|convenien",
+                                "Saves people travelling and queueing::travel|queue|save time",
+                                "Saves the government paper and processing costs::paper|cost|money|save"] }] }
+                    ]
+                },
+                {
+                    n: "Online Advertising", t: "online advertising",
+                    sc: ["a clothing retailer", "a games company", "a restaurant chain", "an online electronics shop"],
+                    A: ["methods or features of online advertising", [
+                        "Sponsored links on search engine results pages::sponsored|search engine|search result|keyword",
+                        "Banner adverts at the top of web pages, often animated::banner|animated|top of the",
+                        "Pop-up adverts that suddenly appear over a page::pop-up|popup|pop up",
+                        "Email marketing sends adverts straight to customers' inboxes::email|inbox",
+                        "Pay per click - advertisers only pay the host when an ad is clicked::pay per click|pay-per-click|ppc|only pay",
+                        "Affiliate model - host and advertiser work as partners to get clicks::affiliate|partner|percentage",
+                        "Targeting using cookies and search history to show relevant ads::cookie|target|search history|relevant",
+                        "Multimedia such as video and audio grabs attention::multimedia|video|audio|animation|colour"]],
+                    B: ["advantages of online advertising", [
+                        "Reaches a very large global audience quickly::large audience|global|worldwide|millions|wide audience|reach",
+                        "Adverts can be targeted at relevant customers using cookies::target|relevant|cookie|search history",
+                        "With pay per click, advertisers only pay when users click::only pay|pay per click|pay-per-click|click",
+                        "Website owners earn money by hosting adverts::earn|income|revenue|host",
+                        "Multimedia and animation attract and retain attention::multimedia|animat|video|attention",
+                        "Links take customers directly to the advertiser's website::link|direct|click through|redirect",
+                        "Cheaper than traditional advertising such as TV or print::cheaper|traditional|newspaper|television"]],
+                    C: ["disadvantages of online advertising", [
+                        "Privacy concerns because cookies and search history are used::privacy|cookie|search history|tracking|track",
+                        "Adware is malware that creates unwanted adverts::adware|malware|unwanted",
+                        "Auto-play video and pop-ups distract and annoy users::annoy|distract|auto-play|autoplay|irritat",
+                        "Unsolicited bulk emails are seen as spam::spam|unsolicited|junk",
+                        "Slow-loading adverts make customers lose interest::slow|loading|lose interest",
+                        "Users may use ad blockers or simply ignore adverts::ad block|adblock|ignore",
+                        "Clicks do not always lead to sales, so money can be wasted::not buy|no sale|wasted|waste|fraud"]],
+                    c: [
+                        { q: "Why might a website owner and an advertiser both want to take part in an affiliate (pay per click) model? Give one reason for each.", m: 2, c: [
+                            { l: "Reason for the website owner", n: 1, p: 1, pts: ["The owner earns money each time an advert is clicked::earn|money|paid|income|revenue|payment"] },
+                            { l: "Reason for the advertiser", n: 1, p: 1, pts: ["The advertiser gets more customers/visitors and only pays when ads are clicked::more customers|more visitors|popular|more people|see their ad|only pay|custom|traffic"] }] },
+                        { q: "Explain how banner and pop-up adverts aim to capture and retain the interest of web page users.", m: 4, c: [
+                            { l: "Capturing attention", n: 1, p: 2, pts: ["They capture attention because they are animated, include video or suddenly appear::animat|video|suddenly|colour|graphics|movement|eye-catching|attention"] },
+                            { l: "Retaining interest", n: 1, p: 2, pts: ["They retain interest by targeting a specific audience, offering links or interactive information::target|relevant|audience|link|interactive|cookie|specific"] }] },
+                        { q: "Explain two reasons why companies advertise online.", m: 4, c: [
+                            { l: "Two reasons, explained", n: 2, p: 2, pts: [
+                                "Multimedia like video and audio grabs attention::multimedia|video|audio",
+                                "Links take users straight to the advertiser's site::link|straight|direct",
+                                "Cookies let relevant adverts be targeted at users::cookie|target|relevant|search history",
+                                "Email marketing reaches customers directly in their inbox::email|inbox|direct"] }] }
+                    ]
+                },
+                {
+                    n: "Online Communication & Netiquette", t: "online communication methods",
+                    sc: ["a group of college students working from home", "a business with customers worldwide", "a charity", "a sports club"],
+                    A: ["ways of communicating online", [
+                        "Blog - a web-log like an online journal updated regularly::blog|journal|diary|web-log|weblog",
+                        "Micro-blogging - short messages exchanged, e.g. Twitter::micro|twitter|short message",
+                        "Wiki - authorised users log on to add or edit content::wiki|edit|authorised",
+                        "Podcast - audio or video files published in regular instalments::podcast|audio|instalment|episode",
+                        "Instant messaging - real-time typed conversation between users online at the same time::instant messag|real-time|real time|typed",
+                        "Chatroom - users who are online at the same time communicate, usually by typing::chatroom|chat room",
+                        "Social network - users with accounts connect with friends and post material::social network|social media|facebook|friends|profile"]],
+                    B: ["benefits of communicating online", [
+                        "Real-time conversations let groups make decisions quickly::real-time|real time|instant|quickly",
+                        "Cheap or free compared with phone calls::cheap|free|inexpensive|cost",
+                        "Images and files can be shared::images|files|share|attach",
+                        "Global reach - contact people anywhere::global|worldwide|anywhere|abroad",
+                        "Businesses can promote products and build a community of customers::promote|advertis|community|deals|followers",
+                        "You can control who you talk to::control|username|who you talk|friends list|private"]],
+                    C: ["risks or disadvantages of communicating online", [
+                        "Needs an Internet connection::internet connection|connection",
+                        "Trolls and cyberbullies can abuse people::troll|bully|abuse|cyberbull",
+                        "Inappropriate material may be posted::inappropriate|offensive|unsuitable",
+                        "Privacy and safety risks, such as strangers or personal data being shared::privacy|stranger|personal|safety",
+                        "Messages can be misunderstood because tone is hard to show::misunderstand|tone|emoticon",
+                        "Instant messaging needs both users online at the same time::same time|both online|online at the same"]],
+                    c: [
+                        { q: "What is meant by the term netiquette? Give one example of good netiquette.", m: 2, c: [
+                            { l: "Definition", n: 1, p: 1, pts: ["Guidelines or rules for behaving properly online::rules|code|guidelines|etiquette|behav|polite"] },
+                            { l: "Example", n: 1, p: 1, pts: ["E.g. no shouting in capitals, be polite, no bullying::capital|shout|polite|respect|bully|offensive|spam|swear|rude|abuse"] }] },
+                        { q: "Explain how instant messaging is different from email as a method of communication.", m: 2, c: [
+                            { l: "IM needs both users online at the same time; email does not", n: 1, p: 1, pts: ["IM needs both online at the same time; email does not::same time|both online|at the same|do not need to be online|don't need"] },
+                            { l: "IM is instant; emails wait on the server", n: 1, p: 1, pts: ["Messages arrive instantly, whereas emails stay on the server until accessed::instant|real-time|real time|stored|server|until"] }] },
+                        { q: "Describe two ways a business could use social networking to enhance its business and make it more profitable.", m: 2, c: [
+                            { l: "Two valid uses", n: 2, p: 1, pts: [
+                                "Use micro-blogging like Twitter to promote the company and advertise deals::twitter|micro-blog|promote|advertis|deals|offers",
+                                "Use a site like Facebook to create a community of customers with exclusive deals::facebook|community|exclusive|followers|page",
+                                "Interact with customers and gain feedback quickly::feedback|reply|interact|customer service|questions"] }] },
+                        { q: "Match each term with its meaning: blog, podcast, wiki, instant messaging.", m: 4, c: [
+                            { l: "Blog = online journal updated frequently", m: 1, g: [["journal", "diary", "updated"]], h: "A blog is an online journal or diary updated often." },
+                            { l: "Podcast = audio/video files published in regular instalments", m: 1, g: [["audio", "video", "instalment", "episode"]], h: "A podcast is audio or video published in instalments." },
+                            { l: "Wiki = site where authorised users add or edit content", m: 1, g: [["edit", "add content", "authorised", "log on", "logon"]], h: "A wiki lets authorised users edit content." },
+                            { l: "Instant messaging = typed messages swapped in real time", m: 1, g: [["real time", "real-time", "same time", "live", "instantly"]], h: "IM swaps messages between users who are online at the same time." }] }
+                    ]
+                },
+                {
+                    n: "VoIP & Video Conferencing", t: "VoIP and video conferencing",
+                    sc: ["a business with branches in different countries", "a college", "a company working with an overseas supplier", "a family with relatives abroad"],
+                    A: ["facts about how VoIP works or what it needs", [
+                        "VoIP is real-time communication over the Internet, e.g. Skype::real-time|real time|skype",
+                        "Audio and video data is transmitted between computers::audio|video",
+                        "Computers are connected using unique IP addresses, like a phone number for a computer::ip address|unique|phone number",
+                        "Businesses use it for online meetings called video conferencing::video conferenc|online meeting",
+                        "Needs hardware such as a webcam, microphone and speakers or headset::webcam|microphone|speaker|headset|headphone",
+                        "Documents can be shown on screen to collaborate::document|share|collaborat|on-screen|on screen"]],
+                    B: ["advantages of VoIP", [
+                        "Reduces travel costs because staff meet online::travel|fly|flying",
+                        "No extra call charges because it uses the Internet::no extra|free|cheap|internet only|call charge|phone bill",
+                        "Can connect anywhere there is an Internet connection::anywhere|any location",
+                        "Saves staff time not travelling to meetings::waste time|save time|saves time|time travelling",
+                        "Better collaboration as documents can be shown on screen::collaborat|document|on-screen|on screen",
+                        "No need to hire a venue for meetings::venue|room"]],
+                    C: ["disadvantages of VoIP", [
+                        "Relies on a good Internet connection, so it can be slow, buffer or cut out::slow|buffer|cut out|drop|lag|unreliable|poor connection",
+                        "Data sent online is at risk from hackers::hack|security|intercept|confidential",
+                        "Voice quality can be affected by converting audio to digital::quality|distort|echo|delay",
+                        "Needs hardware, software and user training::hardware|equipment|training|webcam",
+                        "Time zone differences can make meetings hard to arrange::time zone|time-zone|different time"]],
+                    c: [
+                        { q: "Give the full name of VoIP and explain what an IP address is used for.", m: 2, c: [
+                            { l: "Voice over Internet Protocol", m: 1, g: [["voice over"]], h: "VoIP = Voice over Internet Protocol (or Voice over IP)." },
+                            { l: "IP address identifies a computer", m: 1, g: [["unique", "identif", "address", "phone number", "numerical", "locat"]], h: "An IP address is a unique number identifying a device, like a phone number." }] },
+                        { q: "Give two items of hardware needed for an individual to use VoIP for a video call.", m: 2, c: [
+                            { l: "Two valid items", n: 2, p: 1, pts: [
+                                "Webcam::webcam|camera", "Microphone::microphone|mic", "Speakers or headphones/headset::speaker|headphone|headset",
+                                "A computer, tablet or phone with an Internet connection::computer|laptop|tablet|smartphone|router"] }] },
+                        { q: "Explain two benefits to a business of using VoIP for meetings between colleagues in different branches.", m: 4, c: [
+                            { l: "Two benefits, explained", n: 2, p: 2, pts: [
+                                "Staff do not waste time travelling to meetings so the business is more efficient::travel|efficient|waste",
+                                "Saves money as no venue is needed and VoIP uses the Internet, so there are no extra call costs unlike phones::venue|money|cost|internet|cheap|free",
+                                "Documents can be shown on screen, improving collaboration::document|screen|collaborat",
+                                "Reduces travel, which also helps the environment::environment|green|carbon"] }] }
+                    ]
+                },
+                {
+                    n: "Email", t: "email",
+                    sc: ["a company with offices in different time zones", "a school", "a family", "a charity"],
+                    A: ["features of email", [
+                        "Store and forward - the message is stored on the email server until the recipient logs on::store and forward|stored|server|forward",
+                        "Sender and recipient do not need to be online at the same time::same time|not need to be online|don't need|do not need",
+                        "Attachments such as files, images and sound can be sent::attach",
+                        "Address books store contacts and distribution lists to email many people::address book|contacts|distribution list",
+                        "CC and BCC send copies to other people::carbon copy|bcc|copy|copies",
+                        "Auto-reply, auto-forward, signatures and date/time stamps::auto|signature|time stamp|date stamp",
+                        "Webmail allows access from any computer with Internet::webmail|gmail|hotmail|any computer",
+                        "Priority flags and notification if a message cannot be delivered::priority|notification|undeliver|cannot be delivered"]],
+                    B: ["advantages of using email", [
+                        "Delivered in seconds, much faster than post::fast|quick|seconds|speed|instant",
+                        "Can be sent 24 hours a day to any time zone::24|any time|time zone|anytime",
+                        "Cheap or effectively free with broadband::cheap|free|inexpensive",
+                        "Can be sent to one person or many people at once::many people|multiple|several|group|one person",
+                        "Attachments allow documents and images to be shared::attach|document|image",
+                        "Accessible anywhere via webmail::anywhere|webmail|any computer",
+                        "Provides a date and time stamped written record::record|time stamp|evidence"]],
+                    C: ["disadvantages or threats of email", [
+                        "Spam - unsolicited junk email::spam|junk|unsolicited",
+                        "Viruses can spread through attachments::virus|malware|attachment",
+                        "Phishing - fake emails try to steal personal or bank details::phishing|fake|scam|bank details|identity theft",
+                        "No guarantee the message is read until the user logs on::guarantee|logs on|log on|check their",
+                        "Delayed reply because email is not real-time::delay|not real|real-time|real time|instant",
+                        "The recipient needs Internet access and not everyone has email::internet access|not everyone|no access"]],
+                    c: [
+                        { q: "Explain what is meant by 'store and forward' in an email system.", m: 2, c: [
+                            { l: "Stored on the email server", n: 1, p: 1, pts: ["The message is stored on an email server::stored|store|server|held"] },
+                            { l: "Forwarded when the recipient logs on", n: 1, p: 1, pts: ["It is forwarded or downloaded when the recipient logs on or opens their email::forward|log on|logs on|open|download|access"] }] },
+                        { q: "Email uses protocols. Explain what a protocol is and describe the purpose of SMTP, POP3 and IMAP.", m: 4, c: [
+                            { l: "Protocol = set of rules", m: 1, g: [["rules", "set of rules", "standard"]], h: "A protocol is a set of rules for transferring data." },
+                            { l: "SMTP - sending email", m: 1, g: [["smtp"], ["send", "sending", "outgoing", "transfer", "server to server"]], h: "SMTP is used to send email to or between servers." },
+                            { l: "POP3 - retrieves email by downloading it", m: 1, g: [["pop3", "pop"], ["download", "retriev", "local", "delete"]], h: "POP3 downloads emails from the server to your computer." },
+                            { l: "IMAP - email stays on the server", m: 1, g: [["imap"], ["remain", "stay", "reside", "on the server", "not download", "server"]], h: "With IMAP, emails stay on the server." }] }
+                    ]
+                },
+                {
+                    n: "Cloud Computing, Online Software & Backup", t: "cloud computing and online software",
+                    sc: ["a group of college students", "a small business", "a travelling salesperson", "a school"],
+                    A: ["facts about cloud computing and online software", [
+                        "Cloud computing uses external servers (hosts) instead of the user's own hard drive::external server|host|instead of|hard drive|remote",
+                        "Servers are owned by hosting companies such as Google, Microsoft and Dropbox::google|microsoft|dropbox|hosting company",
+                        "Servers are powerful computers in data centres or server farms::data cent|server farm|powerful",
+                        "Users access software, data and storage through a web browser or app::browser|smartphone app|mobile app",
+                        "Online software is used over the Internet; standalone software is installed on a device::online software|standalone|installed",
+                        "Online backup stores a copy of files on web servers so they can be restored::backup|back-up|back up|restore"]],
+                    B: ["advantages of cloud computing or online software", [
+                        "Only pay for the storage used; no need to buy and maintain servers::pay for|only pay|maintain|buy|hardware",
+                        "Access files from anywhere on any device with Internet::anywhere|any device|anytime|multiple devices",
+                        "Software updates automatically::automatic|update",
+                        "Pay monthly so software is more affordable::monthly|afford|subscription",
+                        "Backup lets files be restored if there is a problem::restore|backup|back-up|recover",
+                        "Several people can share and work on the same file::share|same document|collaborat|together|duplicate"]],
+                    C: ["disadvantages of cloud computing or online software", [
+                        "Needs an Internet connection; no access if the connection fails::internet|connection|offline|no access",
+                        "Reliability - servers can crash or be slow::crash|slow|reliab|unavailable|outage|goes down",
+                        "Security risk - you must trust the host and hackers may access data::hack|security|trust|breach|confidential|privacy",
+                        "Subscription costs can add up over time::subscription|monthly|ongoing|expensive",
+                        "Standalone software on your hard drive runs faster::faster|slower|performance",
+                        "Users can be tied in to one supplier::tied|supplier|locked"]],
+                    c: [
+                        { q: "What is meant by the term 'cloud computing'?", m: 2, c: [
+                            { l: "Uses external servers/hosts", m: 1, g: [["external", "remote", "host", "servers", "hosting"]], h: "It uses external servers owned by a hosting company." },
+                            { l: "Accessed over the Internet instead of a local drive", m: 1, g: [["internet", "browser", "online", "instead", "hard drive", "local"]], h: "Software, data and storage are accessed over the Internet instead of a local hard drive." }] },
+                        { q: "Mary does group projects at college and the students share documents using a cloud storage provider. Explain two advantages of using cloud storage.", m: 4, c: [
+                            { l: "Two advantages, explained", n: 2, p: 2, pts: [
+                                "They can all work on the same documents together and see updates in real time, so projects finish quicker::same document|together|real time|real-time|quicker|update",
+                                "They can access files anywhere they have an Internet connection::anywhere|internet connection|any device",
+                                "No need to carry or email copies so there is no duplication::duplicat|email|memory stick|copies",
+                                "Files are backed up so work is not lost::backup|back-up|lost|restore"] }] },
+                        { q: "Dan travels for his job and stores confidential customer data in the cloud. Explain two problems this could cause.", m: 4, c: [
+                            { l: "Two problems, explained", n: 2, p: 2, pts: [
+                                "Cloud storage can have security problems and the private information could be hacked::hack|security|confidential|private|breach",
+                                "Dan may not have a reliable Internet connection so he cannot access the data he needs::reliable|internet connection|signal|cannot access|unable",
+                                "The hosting service could crash or go down so data is unavailable::crash|down|unavailable|outage",
+                                "He has to trust the hosting company to keep files safe::trust|host"] }] }
+                    ]
+                },
+                {
+                    n: "Collaborative Online Working", t: "collaborative online working",
+                    sc: ["a school", "a design company with staff in different countries", "a group of students writing a report", "a hospital"],
+                    A: ["key ideas in collaborative online working", [
+                        "Collaboration means people working together online on the same project or document::collaborat|together|teamwork|same document",
+                        "Levels of access restrict which areas a user can see depending on their role::levels of access|access level|role|restrict",
+                        "File permissions control what users can do to a file::permission|control what",
+                        "Read permission lets users view only::read|view only",
+                        "Read/write permission lets users view and edit::read/write|write|edit",
+                        "Full control lets users view, edit and delete::full control|delete",
+                        "Version control shows which is the latest version, e.g. numbers or dates in file names::version|latest|date|file name"]],
+                    B: ["benefits of collaborative online working", [
+                        "Staff can work together from different places so no need to travel::different places|travel|remote|countries",
+                        "Saves money and helps the environment::money|environment|green",
+                        "Only one version of the document exists and everyone can edit it::one version|single|same version|duplicate|shared",
+                        "Changes can be seen by everyone quickly::changes|see|real time|real-time|quickly",
+                        "Work can be done from home, work or on the go::home|on the go|anywhere|mobile",
+                        "Access levels keep sensitive files secure::secure|sensitive|restrict|confidential"]],
+                    C: ["problems of collaborative online working", [
+                        "Needs an Internet connection::internet|connection",
+                        "The wrong person may edit or delete files if permissions are wrong::wrong|delete|accident|overwrite",
+                        "Old versions may be edited if version control is poor::old version|overwrite|version|conflict",
+                        "Security risk from hackers or shared accounts::hack|security|breach|confidential",
+                        "Staff may need training::training|learn",
+                        "Conflicting edits can cause confusion::conflict|disagree|too many|confus"]],
+                    c: [
+                        { q: "Explain why version control is important when many people can edit the same document.", m: 2, c: [
+                            { l: "Shows which is the latest version", n: 1, p: 1, pts: ["It shows which is the latest version::latest|newest|current|up to date"] },
+                            { l: "Prevents old versions being edited", n: 1, p: 1, pts: ["It stops people editing an old version and losing work::old|overwrite|lost|conflict|confus|duplicate|mistake"] }] },
+                        { q: "Describe what each file permission allows (Read, Read/Write, Full Control) and explain why a school might give students 'Read' only for some files.", m: 4, c: [
+                            { l: "Read = view only", m: 1, g: [["read"], ["view", "only"]], h: "Read lets users view a file only." },
+                            { l: "Read/Write = view and edit", m: 1, g: [["write", "edit", "change", "amend"]], h: "Read/Write lets users view and edit." },
+                            { l: "Full control = view, edit and delete", m: 1, g: [["full control"], ["delete", "everything", "all"]], h: "Full control lets users view, edit and delete." },
+                            { l: "Why students get Read only", m: 1, g: [["student"], ["stop", "prevent", "cannot", "can't", "change", "delete", "protect", "accident"]], h: "It stops students changing or deleting teachers' resources." }] }
+                    ]
+                },
+                {
+                    n: "Ubiquitous Computing & RFID", t: "ubiquitous computing and RFID",
+                    sc: ["a supermarket chain", "a council with a fleet of vehicles", "a clothing retailer", "a logistics company"],
+                    A: ["examples or features of ubiquitous computing", [
+                        "Ubiquitous computing puts processors in everyday objects that are connected online (the Internet of Things)::processor|everyday object|internet of things|connected|everywhere",
+                        "Smart clothing or wearables track distance and heartbeat::clothing|wearable|heart",
+                        "Vehicles use GPS, satnav and tracking, e.g. fleet tracking::vehicle|gps|satnav|fleet|driverless",
+                        "Smart buildings control lighting and heating to be greener::building|lighting|heating|smart home|smart window",
+                        "Appliances such as smart fridges contain processors and sensors::appliance|fridge|sensor",
+                        "Implanted devices such as pacemakers monitor and control the heart::pacemaker|implant",
+                        "RFID tags use radio waves to send data to a reader::rfid|radio wave|reader",
+                        "An RFID tag has a chip to store data and an antenna to transmit it::chip|antenna"]],
+                    B: ["benefits of ubiquitous computing and RFID", [
+                        "RFID needs no line of sight so many tags can be read quickly::line of sight|contact|many tags|quickly|scan",
+                        "Stock control updates automatically as items are sold::stock|automatic|database",
+                        "Tracking vehicles and deliveries makes journeys more efficient::track|deliver|efficient|route|fuel",
+                        "Helps recover stolen vehicles or goods::stolen|theft|recover",
+                        "Smart devices can save energy and money::energy|save|green",
+                        "Health devices monitor and improve patient care::health|patient|monitor|pacemaker",
+                        "Saves staff time at checkouts::checkout|queue|staff time"]],
+                    C: ["concerns about ubiquitous computing and RFID", [
+                        "Privacy concerns because people can be tracked::privacy|track|monitor|spied|watch",
+                        "Staff may feel constantly monitored::staff|monitor|watch|spied|stress",
+                        "Connected devices can be hacked::hack|security|breach",
+                        "Cost of installing tags, readers and devices::cost|expensive|install|set up",
+                        "Reliance on technology - failures, no signal or flat batteries::fail|signal|rely|battery|break|interference",
+                        "Tags could be read by unauthorised people::unauthori|skim|clone|steal"]],
+                    c: [
+                        { q: "Explain two reasons why a business might use ubiquitous computing to aid stock control.", m: 4, c: [
+                            { l: "Two reasons, explained", n: 2, p: 2, pts: [
+                                "RFID smart tags automatically record sales and send updates to the stock database::automatic|record|sales|update|database",
+                                "RFID tags can track deliveries of new stock and keep stock levels accurate::deliver|track|accurate|levels",
+                                "Many tags can be scanned at once without line of sight, speeding up stock checks::many|quick|line of sight|scan|without contact",
+                                "Staff do not need to count stock by hand, saving time::count|by hand|manual|staff",
+                                "Helps the business reorder stock before it runs out::reorder|re-order|run out|shortage"] }] },
+                        { q: "Give two ways in which RFID tags are better than barcodes.", m: 2, c: [
+                            { l: "Two valid ways", n: 2, p: 1, pts: [
+                                "RFID can be read without a direct line of sight (barcodes need a red line scan)::line of sight|red line|contact|without",
+                                "RFID readers can scan many tags at once::many|multiple|30|40|at once|several",
+                                "RFID tags can transmit data; barcodes are read-only::transmit|read-only|read only|send|radio",
+                                "RFID can be read from a longer distance::distance|range|feet|metres|further"] }] },
+                        { q: "A local council wants to fit tracking devices to its fleet of vehicles. Discuss the impact of this proposal on the council and its staff.", m: 8, c: [
+                            { l: "Advantages for the council", n: 2, p: 1, pts: [
+                                "Managers can see where vehicles are and check drivers keep to their route and schedule::where|route|schedule|track",
+                                "Stops vehicle misuse such as personal journeys::misuse|personal|private use",
+                                "Journeys can be planned efficiently to save fuel::plan|efficient|fuel|combine",
+                                "Helps recover stolen vehicles::stolen|theft|recover"] },
+                            { l: "Disadvantages for the council", n: 2, p: 1, pts: [
+                                "Cost of buying and installing the devices::cost|expensive|install|buy",
+                                "Staff may be unhappy or less motivated::unhappy|morale|motivat|resent",
+                                "Devices could break or be hacked::break|hack|fail|security"] },
+                            { l: "Advantages for staff", n: 2, p: 1, pts: [
+                                "Help can be sent quickly if a vehicle breaks down or there is an emergency::breakdown|break down|emergency|help|safety",
+                                "Proves staff were on route if there is a dispute::prove|proof|evidence|dispute|accused",
+                                "Safer routes and fewer vehicle thefts::safe|safer|theft"] },
+                            { l: "Concerns for staff", n: 2, p: 1, pts: [
+                                "Staff may feel they are being spied on and monitored all the time::spied|monitor|watched|privacy|trust",
+                                "Staff cannot take breaks or private journeys without it being seen::break|private|personal|cannot",
+                                "Stress or pressure to keep to tight schedules::stress|pressure|schedule"] }] }
+                    ]
+                },
+                {
+                    n: "Internet Hardware & Network Diagrams", t: "Internet hardware and networks",
+                    sc: ["a home user", "a school", "a business with several offices", "an ISP customer"],
+                    A: ["key terms or devices used on the Internet", [
+                        "The Internet is a global network of interconnected computers that exchange packets of data::global|interconnected|packets",
+                        "A client is a device that uses services provided by a server::client|uses services",
+                        "A server runs special software to serve other computers (file, print, web, email)::server|serve|web server",
+                        "A router directs data traffic and finds the best route::router|direct|best route",
+                        "The Internet backbone is a big, often fibre optic, cable connecting devices in the core of the Internet::backbone|fibre|fiber|core",
+                        "An ISP gets homes and businesses online and offers extras like email::isp|internet service provider",
+                        "A PoP (Point of Presence) is an access point where an ISP has hardware::point of presence|access point|pop",
+                        "A NAP (Network Access Point) is where different networks interconnect::network access point|interconnect|nap",
+                        "A LAN covers one site; a WAN covers a region, country or the globe::local area|wide area",
+                        "The Internet is a network of networks: local, national and global::network of networks|local|national"]],
+                    B: ["advantages of how the Internet is built", [
+                        "Packets can take their own routes so data still arrives if one route fails::own route|different route|if one|fails|alternative",
+                        "Small packets travel faster across the network::small|faster|quick",
+                        "ISPs give homes and businesses access without needing their own backbone::access|isp|connect",
+                        "A fibre optic backbone carries large amounts of data quickly::fibre|fiber|large|quickly|fast",
+                        "A LAN lets users share resources like printers and files::share|resource|printer|file",
+                        "Routers choose the best route to avoid congestion::best route|congestion|efficient"]],
+                    C: ["problems or limitations of the Internet's structure", [
+                        "If a backbone or ISP fails, many users lose access::fail|lose access|outage|goes down",
+                        "Congestion and heavy traffic slow the network::congestion|slow|busy|heavy traffic",
+                        "Security risks because data passes through many networks::security|hack|intercept|sniff",
+                        "ISP charges and speed depend on the package chosen::charge|price|package|cost",
+                        "Copper cable is slower than fibre::copper|slower"]],
+                    c: [
+                        { q: "Describe the difference between a LAN and a WAN.", m: 2, c: [
+                            { l: "LAN - one site or building", m: 1, g: [["lan", "local area"], ["one site", "building", "school", "office", "small", "single", "local"]], h: "A LAN is a network on one site, e.g. a school or office block." },
+                            { l: "WAN - region, country or globe", m: 1, g: [["wan", "wide area"], ["country", "globe", "global", "region", "large", "internet", "world", "wide"]], h: "A WAN spans a region, country or the globe, e.g. the Internet." }] },
+                        { q: "State what is meant by a PoP and a NAP in a network diagram.", m: 2, c: [
+                            { l: "PoP", m: 1, g: [["point of presence", "pop"], ["access", "isp", "hardware"]], h: "A PoP (Point of Presence) is an access point where an ISP has hardware." },
+                            { l: "NAP", m: 1, g: [["network access point", "nap"], ["join", "interconnect", "connect", "networks"]], h: "A NAP is where different networks interconnect." }] },
+                        { q: "Draw a diagram showing how a home computer connects to a web server through the Internet. Label the client, home router, ISP, backbone and web server.", m: 4, wb: true, c: [
+                            { l: "Client, router and ISP drawn and labelled", m: 2, d: ["client", "router", "isp"], h: "Add boxes labelled Client, Home Router and ISP, joined by arrows." },
+                            { l: "Backbone and web server connected with arrows", m: 2, d: ["backbone", "server"], h: "Connect the ISP to the Backbone and then to the Web Server with arrows." }] },
+                        { q: "Explain why the Internet is described as a 'network of networks'.", m: 4, c: [
+                            { l: "Home/ISP local network, then national, then global", n: 2, p: 2, pts: [
+                                "When you connect to your ISP you join their local network::isp|local",
+                                "The ISP connects to a larger national network::national|larger",
+                                "These join to the global network of backbone networks so computers worldwide can connect::global|backbone|planet|worldwide"] }] }
+                    ]
+                },
+                {
+                    n: "Connection Methods & Bandwidth", t: "Internet connection methods",
+                    sc: ["a rural household", "a family who stream and game online", "a coffee shop", "a small office"],
+                    A: ["facts about connection methods and bandwidth", [
+                        "Dial-up uses a traditional phone line and a modem and is only 'on' when connected::dial-up|dial up|phone line|modem",
+                        "Broadband is a faster, permanent wired connection that needs a router::broadband|permanent|always on|router",
+                        "Wireless uses radio waves, so no cables, through a wireless hub or hotspot::wireless|radio|wifi|wi-fi|hotspot",
+                        "Bandwidth is how much data can be carried per second, measured in bits per second::bandwidth|per second|megabit",
+                        "High bandwidth means faster downloads and uploads::high bandwidth|faster|download|upload"]],
+                    B: ["advantages of broadband or wireless connections", [
+                        "Broadband is much faster than dial-up::faster|speed|better than dial",
+                        "Broadband is always on::always on|permanent|always-on",
+                        "Broadband gives better reception and is more reliable::reception|reliab|stable",
+                        "Wireless lets devices move around, not fixed to one computer::move|mobile|portable|not fixed|roam",
+                        "Wireless needs no cables::no cables|no wires|cable-free|without cables",
+                        "Wi-fi hotspots are available in public places, some free::hotspot|public|free|cafe|library"]],
+                    C: ["disadvantages of dial-up, broadband or wireless connections", [
+                        "Dial-up is slow::slow",
+                        "Dial-up ties up the phone line and can give poor reception::phone line|reception|errors|analogue",
+                        "Broadband costs more and is not available in many rural areas::cost|expensive|rural|not available",
+                        "Wireless can be slower than wired::slower",
+                        "Wireless can be less secure::secure|security|hack|intercept",
+                        "Wireless needs a signal or hotspot to be available::signal|available|range|coverage"]],
+                    c: [
+                        { q: "Compare dial-up and broadband as methods of connecting to the Internet.", m: 4, c: [
+                            { l: "Dial-up features", n: 2, p: 1, pts: [
+                                "Dial-up uses a traditional phone line and a modem::phone line|modem|telephone",
+                                "Dial-up is only on when you connect::only on|only connected|when you connect|dial",
+                                "Dial-up is slower and can be cheaper::slow|cheap",
+                                "Dial-up is available in rural areas::rural|available"] },
+                            { l: "Broadband features", n: 2, p: 1, pts: [
+                                "Broadband is faster than dial-up::faster|speed",
+                                "Broadband is a permanent always-on connection::permanent|always on|always-on",
+                                "Broadband needs a router::router",
+                                "Broadband costs more and is not available everywhere::costs more|expensive|not available|rural"] }] },
+                        { q: "Explain what is meant by bandwidth and why a gamer would want a high bandwidth connection.", m: 2, c: [
+                            { l: "Bandwidth = data carried per second", m: 1, g: [["bandwidth", "speed", "amount of data"], ["per second", "second", "bits", "carried", "capacity"]], h: "Bandwidth is how much data a connection can carry per second." },
+                            { l: "Gamer benefit", m: 1, g: [["fast", "quick", "lag", "download", "smooth", "buffer", "speed", "low"]], h: "High bandwidth means faster downloads and less lag." }] }
+                    ]
+                },
+                {
+                    n: "Protocols, Packets & Packet Switching", t: "protocols and packet switching",
+                    sc: ["a video call between two friends", "a large file sent between two offices", "a website being loaded", "an online game"],
+                    A: ["facts about protocols, IP addresses and packets", [
+                        "Protocols are rules that allow different systems to connect and transfer data::rules",
+                        "TCP breaks data into packets and reassembles them::tcp|transmission control|reassembl|re-assembl",
+                        "IP handles addressing and routing of packets::internet protocol|ip address|routing",
+                        "Every device has an IP address - four numbers (up to 255) separated by dots::four numbers|255|dots|numerical",
+                        "IP addresses can be private or public, static or dynamic::private|public|static|dynamic",
+                        "A packet header contains the packet ID and the destination and sender addresses::header|packet id|destination|sender",
+                        "The payload is the actual data being carried::payload",
+                        "The trailer holds error-correction bits to check the packet arrived correctly::trailer|error correction|error-correction",
+                        "Packet switching means data is split into packets that travel by their own routes::packet switching|own route|different route"]],
+                    B: ["advantages of sending data in packets", [
+                        "Packets find the best route so data avoids congestion::best route|congestion|different route|own route",
+                        "If one route fails, packets can use another::fail|another route|alternative|resend|re-send",
+                        "Small packets travel faster::small|faster|quick",
+                        "Error checking ensures data is received correctly::error|check|correct",
+                        "Protocols let different devices and systems communicate::different|device|system|compatible",
+                        "Many users can share the same lines at once::share|many users|lines|efficient"]],
+                    C: ["problems with sending data in packets", [
+                        "Packets may arrive out of order and need reassembling::out of order|reassembl|re-assembl",
+                        "Lost or corrupted packets must be re-sent, causing delay::lost|corrupt|re-sent|resend|delay",
+                        "Packets can be intercepted (packet sniffing)::intercept|sniff|hack",
+                        "Headers and trailers add extra data to every packet::extra|overhead|header|trailer",
+                        "Heavy traffic causes congestion and slows delivery::traffic|congestion|slow"]],
+                    c: [
+                        { q: "Name the two protocols that make up TCP/IP and state the job of each.", m: 4, c: [
+                            { l: "TCP - breaks data into packets and reassembles them", m: 2, g: [["tcp", "transmission control"], ["packet", "break", "split", "reassembl", "assembl"]], h: "TCP (Transmission Control Protocol) splits data into packets and reassembles them." },
+                            { l: "IP - addressing and routing packets", m: 2, g: [["internet protocol", "ip address", "ip "], ["address", "rout", "send", "receiv"]], h: "IP (Internet Protocol) handles addressing, sending and receiving packets." }] },
+                        { q: "Name the three parts of a data packet and describe the purpose of each.", m: 4, c: [
+                            { l: "Header - packet ID and addresses", m: 2, g: [["header"], ["id", "address", "destination", "sender", "order"]], h: "The header holds the packet ID and destination/sender addresses." },
+                            { l: "Payload - the data", m: 1, g: [["payload"], ["data", "actual", "content"]], h: "The payload is the actual data." },
+                            { l: "Trailer - error correction", m: 1, g: [["trailer"], ["error", "check", "correct"]], h: "The trailer holds error-correction bits." }] },
+                        { q: "Explain what is meant by packet switching.", m: 2, c: [
+                            { l: "Data split into packets", m: 1, g: [["split", "broken", "divided", "packets", "chunks"]], h: "Data is split into packets." },
+                            { l: "Packets travel by their own routes", m: 1, g: [["route", "path", "own way", "different"]], h: "Each packet travels by its own route and is reassembled at the end." }] }
+                    ]
+                },
+                {
+                    n: "The Web, URLs, HTTP & FTP", t: "the World Wide Web",
+                    sc: ["a business launching a website", "a student", "an online shop", "a charity"],
+                    A: ["facts about the Web, URLs and web protocols", [
+                        "The Web is a collection of hyperlinked resources such as web pages, PDFs and MP3s::hyperlink|resources|web page|pdf|mp3",
+                        "A browser is software that reads HTML and displays web pages::browser|html|display",
+                        "Hyperlinks connect web pages together::hyperlink|connect|link",
+                        "A web server stores websites and serves pages when requested::web server|stores|serve|deliver",
+                        "A URL (Uniform Resource Locator) is a web address::url|uniform resource|web address",
+                        "A URL has a protocol, a domain name and a path::protocol|domain|path",
+                        "HTTP controls the request and response process for loading web pages::http|request|response|hypertext transfer",
+                        "HTTPS is secure - data is scrambled before it is sent::https|secure|encrypt|scramble",
+                        "FTP (File Transfer Protocol) is used to move files between a server and a client::ftp|file transfer|move files"]],
+                    B: ["benefits of using the Web", [
+                        "Pages can be reached from anywhere with an Internet connection::anywhere|internet connection|any device",
+                        "Hyperlinks make it easy to navigate between pages and sites::navigate|hyperlink|easy",
+                        "Multimedia such as video, audio and images can be shared::multimedia|video|audio|images",
+                        "HTTPS protects privacy by scrambling data::https|privacy|scramble|encrypt",
+                        "FTP can handle multiple and large file downloads::multiple|large|ftp",
+                        "Domain names are easier to remember than IP addresses::remember|domain"]],
+                    C: ["problems or risks of using the Web", [
+                        "Web servers can be overloaded or go down::overload|crash|goes down|busy",
+                        "Data sent with plain HTTP can be intercepted::intercept|hack|insecure|not secure",
+                        "Websites may contain inaccurate or harmful content::inaccurate|harmful|unreliable|malicious|fake",
+                        "Broken links lead to errors::broken|error|404|dead link",
+                        "A slow connection means pages load slowly::slow|load|speed"]],
+                    c: [
+                        { q: "Identify the protocol, domain and path in the URL http://www.toys.co.uk/prices/list.pdf and state what the protocol does.", m: 4, c: [
+                            { l: "Protocol identified", m: 1, g: [["protocol"], ["http"]], h: "Protocol = http." },
+                            { l: "Domain identified", m: 1, g: [["domain"], ["toys.co.uk", "www.toys.co.uk", "toys"]], h: "Domain = www.toys.co.uk." },
+                            { l: "Path identified", m: 1, g: [["path"], ["prices", "list.pdf", "/prices"]], h: "Path = /prices/list.pdf." },
+                            { l: "What HTTP does", m: 1, g: [["request", "response", "load", "rules", "web page", "controls", "transfer"]], h: "HTTP controls the request and response process for loading web pages." }] },
+                        { q: "Explain the difference between HTTP and FTP.", m: 2, c: [
+                            { l: "HTTP loads web pages", m: 1, g: [["http"], ["web page", "webpage", "open", "load", "website"]], h: "HTTP handles loading web pages." },
+                            { l: "FTP moves/downloads files", m: 1, g: [["ftp"], ["file", "download", "transfer", "move", "upload"]], h: "FTP moves files between a server and a client." }] },
+                        { q: "What does the 's' in https stand for and why does it matter?", m: 2, c: [
+                            { l: "S = secure", m: 1, g: [["secure"]], h: "The s stands for secure." },
+                            { l: "Data scrambled so hackers cannot understand it", m: 1, g: [["scramble", "encrypt", "code", "intercept", "hacker", "privacy", "private"]], h: "Data is scrambled so intercepted data cannot be understood." }] }
+                    ]
+                },
+                {
+                    n: "Search Engines", t: "search engines",
+                    sc: ["a student researching a project", "an online shop wanting more customers", "a journalist", "a library"],
+                    A: ["facts about how search engines work", [
+                        "Search engines use programs called spiders, web crawlers or bots to visit billions of pages::spider|crawler|bot|crawl",
+                        "Details of pages are sent back and stored in a database called an index::index|database|stored",
+                        "The user types keywords into a search box on the client::keyword|search box",
+                        "The keywords are sent to the server and compared with the index::compared|match",
+                        "Results are sent back and displayed on the user's screen::results|displayed",
+                        "Each search engine has its own spiders and index so results differ::own|different results|differ"]],
+                    B: ["advantages of using search engines", [
+                        "Quickly finds relevant information from billions of pages::quick|billions|find|relevant|fast",
+                        "Search techniques (quotes, minus, wildcards) narrow results::quotes|minus|wildcard|narrow|refine|exact",
+                        "Results are ranked in order of relevance::ranked|order|relevan",
+                        "Free to use for the public::free",
+                        "Businesses can pay to appear higher so customers find them::pay|sponsored|advert|higher"]],
+                    C: ["problems with using search engines", [
+                        "Results may be irrelevant or unreliable::irrelevant|unreliable|inaccurate|not relevant|incorrect",
+                        "Too many results to look through::too many|millions|overwhelm|lots of results",
+                        "Sponsored links can push useful results down::sponsored|paid|advert|push|bias",
+                        "Search histories are logged, raising privacy concerns::privacy|history|logged|track|cookie",
+                        "The index may be out of date so new pages are missed::out of date|new page|not indexed|missed|old",
+                        "Different engines give different results::different results|differ|own index"]],
+                    c: [
+                        { q: "Explain how search engines collect the information they store in their index.", m: 4, c: [
+                            { l: "Spiders / web crawlers / bots crawl the Web", m: 1, g: [["spider", "crawler", "bot", "crawl"]], h: "Special programs called spiders or crawlers visit web pages." },
+                            { l: "Copies/details of pages saved", m: 1, g: [["copy", "copies", "save", "details", "information", "record"]], h: "They save copies or details of the pages they visit." },
+                            { l: "Stored in the index database", m: 1, g: [["index", "database"]], h: "The data is sent back and stored in an index." },
+                            { l: "Each engine has its own spiders/index so results differ", m: 1, g: [["own", "different", "each", "differ"]], h: "Each search engine has its own spiders and index." }] },
+                        { q: "Describe the three stages of how a search engine produces results.", m: 4, c: [
+                            { l: "Stage 1 - keywords typed and search clicked", m: 1, g: [["keyword", "type", "search box", "enter"]], h: "The user types keywords and clicks search." },
+                            { l: "Stage 2 - server compares keywords with its index", m: 2, g: [["index", "database"], ["match", "compare", "find", "search", "server"]], h: "The search engine uses its own index/database to find matches." },
+                            { l: "Stage 3 - results displayed", m: 1, g: [["result", "display", "screen", "list", "shown"]], h: "The results are displayed on the user's screen." }] },
+                        { q: "Describe two techniques that can be used to make a search more precise.", m: 4, c: [
+                            { l: "Two techniques described", n: 2, p: 2, pts: [
+                                "Use quotes to match an exact phrase::quote|exact phrase",
+                                "Use a minus sign to exclude words from the search::minus|exclude|minus sign",
+                                "Use a star (*) as a wildcard to get variations of a word::wildcard|asterisk|star|variation",
+                                "Use OR to get results containing either word::or operator|either word|both words|word or"] }] }
+                    ]
+                },
+                {
+                    n: "Transmission Modes & Wireless Methods", t: "data transmission",
+                    sc: ["a TV remote control", "a wireless keyboard", "GPS navigation in a car", "a satellite TV provider"],
+                    A: ["facts about transmission modes and wireless methods", [
+                        "Simplex is one-way transmission only::simplex|one way|one-way",
+                        "Half-duplex lets both ends send but only by taking turns::half|take turns|turns|taking turns",
+                        "Duplex allows data to travel both ways at the same time::duplex|both ways|both directions|simultaneous",
+                        "Parallel transmission sends several bits at the same time::parallel|several bits",
+                        "Serial transmission sends bits one by one in sequence::serial|one by one|sequence|bit stream",
+                        "Infrared is short range and needs line of sight, e.g. TV remotes::infrared|short range|line of sight|remote",
+                        "Microwave/Bluetooth is medium range, e.g. headsets::microwave|bluetooth|medium|personal area",
+                        "Satellite relays data over very long distances, e.g. GPS and satellite TV::satellite|long distance|gps|relay",
+                        "Wireless devices need a network interface card (NIC)::network interface"]],
+                    B: ["advantages of wireless transmission", [
+                        "No cables needed so devices can move around::no cable|no wire|move|portable|mobile",
+                        "Satellite covers very long distances and remote areas::long distance|remote|global|anywhere|coverage",
+                        "Infrared is reliable and cheap for short-range control::reliable|cheap|short|remote",
+                        "Parallel is faster because bits travel together::faster|together|simultaneous",
+                        "Serial is more reliable over longer distances::reliable|long distance|less interference|accurate",
+                        "Duplex allows two-way conversations at once::two-way|both|conversation|simultaneous"]],
+                    C: ["disadvantages of wireless transmission", [
+                        "Infrared needs line of sight and has a short range::line of sight|short range|short",
+                        "Microwave signals can suffer interference::interference|microwave oven|other devices",
+                        "Satellite is expensive::expensive|cost",
+                        "Wireless needs a signal and can be less secure::signal|secure|hack|intercept",
+                        "Parallel bits can arrive at different times over longer distances::different times|out of sync|crosstalk|interference|skew",
+                        "Serial is slower because bits are sent one at a time::slower|slow|one at a time|one by one"]],
+                    c: [
+                        { q: "Describe simplex, half-duplex and duplex transmission, giving an example of each.", m: 4, c: [
+                            { l: "Simplex - one way", m: 1, g: [["simplex"], ["one way", "one-way", "single direction", "only one"]], h: "Simplex is one-way only, e.g. a TV broadcast." },
+                            { l: "Half-duplex - take turns", m: 1, g: [["half"], ["turn", "alternate", "not at the same time", "one at a time"]], h: "Half-duplex lets both ends send but taking turns, e.g. a walkie-talkie." },
+                            { l: "Duplex - both ways at once", m: 1, g: [["duplex"], ["both", "same time", "simultaneous", "two way", "two-way"]], h: "Duplex sends both ways at once, e.g. a phone call." },
+                            { l: "Suitable examples", m: 1, g: [["walkie", "radio", "phone", "telephone", "tv", "television", "keyboard", "broadcast", "video call", "skype"]], h: "e.g. TV, walkie-talkie, phone call." }] },
+                        { q: "Compare serial and parallel transmission of bits.", m: 2, c: [
+                            { l: "Serial - one by one", m: 1, g: [["serial"], ["one by one", "sequence", "one at a time", "single", "one bit"]], h: "Serial sends bits one after another." },
+                            { l: "Parallel - several at once", m: 1, g: [["parallel"], ["simultaneous", "same time", "together", "several", "multiple", "at once"]], h: "Parallel sends several bits at the same time." }] },
+                        { q: "Describe infrared, microwave and satellite transmission, giving the range and a typical use of each.", m: 4, c: [
+                            { l: "Infrared - short range, e.g. remote", m: 1, g: [["infrared"], ["short", "line of sight", "remote", "keyboard"]], h: "Infrared is short range, e.g. TV remote." },
+                            { l: "Microwave - medium range, e.g. Bluetooth", m: 1, g: [["microwave", "bluetooth"], ["medium", "personal area", "headset", "mouse", "keyboard"]], h: "Microwave is medium range, e.g. Bluetooth headsets." },
+                            { l: "Satellite - long range, e.g. GPS", m: 1, g: [["satellite"], ["long", "gps", "tv", "global", "relay"]], h: "Satellite is very long range, e.g. GPS, satellite TV." },
+                            { l: "A limitation", m: 1, g: [["line of sight", "interference", "expensive", "cost", "signal"]], h: "e.g. infrared needs line of sight; satellite is expensive." }] }
+                    ]
+                },
+                {
+                    n: "Server-Side Processing", t: "server-side processing",
+                    sc: ["an online ticket seller", "an online shop", "a school", "a social network"],
+                    A: ["facts about server-side processing", [
+                        "Server-side processing means data is processed at the back end on the web server::server|back end|back-end",
+                        "It uses server scripts written in languages such as PHP::script|php",
+                        "Data from a web form is sent across the Internet and checked and stored in a database::form|checked|stored|database",
+                        "A web search is carried out on the server using the index and results are sent back::search|index|results",
+                        "It happens after the user clicks submit or search::submit|click|search button"]],
+                    B: ["advantages of server-side processing", [
+                        "Web servers are more powerful than client computers so process data faster::powerful|faster|quicker",
+                        "No browser differences to worry about on the server::browser|different brand|compatib",
+                        "Efficient because everything is done on the server without waiting for downloads::efficient|no need to download|no download",
+                        "Code and data stay on the server, harder for users to tamper with::tamper|hidden|protect|cannot see|can't see",
+                        "A central database means everyone sees the same up-to-date data::central|up to date|up-to-date|same data"]],
+                    C: ["disadvantages of server-side processing", [
+                        "Security risk - data sent to the server could be intercepted::secur|intercept|hack",
+                        "The server could be overloaded and crash when many users submit data::overload|crash|many users|busy|thousands",
+                        "Waiting time as data travels between client and server::waiting|wait|delay|slow",
+                        "Needs an Internet connection::internet|connection",
+                        "Servers must be maintained, which costs money::maintain|cost|expensive"]],
+                    c: [
+                        { q: "Describe what happens when a user fills in and submits a web form, referring to server-side processing.", m: 4, c: [
+                            { l: "User enters details and submits the form", m: 1, g: [["enter", "fill", "type", "submit"]], h: "The user fills in the form and clicks submit." },
+                            { l: "Data sent across the Internet to the web server", m: 1, g: [["send", "sent", "transmit", "across the internet", "to the server", "web server"]], h: "The data is sent across the Internet to the web server." },
+                            { l: "Server script checks the data", m: 1, g: [["script", "php", "check", "process", "valid"]], h: "A server-side script checks and processes the data." },
+                            { l: "Data stored in a database / response sent back", m: 1, g: [["database", "store", "stored", "response", "sent back", "result"]], h: "The data is stored in a database and a response is sent back." }] },
+                        { q: "Describe what is meant by server-side processing and give one example.", m: 2, c: [
+                            { l: "Processing done on the web server", m: 1, g: [["server", "back end", "back-end"]], h: "Data is processed at the back end on the web server." },
+                            { l: "Valid example", m: 1, g: [["form", "search", "database", "login", "log in", "booking", "order"]], h: "e.g. a web form being stored in a database, or a search using the index." }] }
+                    ]
+                },
+                {
+                    n: "Database Theory", t: "databases",
+                    sc: ["a doctor's surgery", "a car club", "a dog kennel business", "a school"],
+                    A: ["facts about how databases store data", [
+                        "A database stores data in tables::table",
+                        "Each row in a table is a record::row|record",
+                        "Each column in a table is a field::column|field",
+                        "The primary key is a field holding a unique identifier for each record::primary key|unique",
+                        "A foreign key is a field that links to the primary key in another table::foreign key|link|another table",
+                        "Data types such as text, numbers and dates are set for each field::data type|text|number|date",
+                        "A flat file database has one table; a relational database has linked tables::flat file|one table|relational|multiple tables|linked"]],
+                    B: ["advantages of a relational database over a flat file", [
+                        "Less duplication (redundancy)::duplicat|redundan|repeat",
+                        "Fewer errors and inconsistencies::error|inconsisten",
+                        "Easier to make changes - change data once::change|update|once|easier",
+                        "More efficient and saves storage space::efficient|space|storage",
+                        "Data can be sorted and searched easily::sort|search|query",
+                        "Setting data types helps prevent input errors::data type|prevent"]],
+                    C: ["problems with storing data in a single flat file table", [
+                        "Data is duplicated (redundant data)::duplicat|redundan|repeat",
+                        "Duplicated data causes inconsistencies when only some copies are updated::inconsisten|different|mismatch|out of date",
+                        "Large flat files are inefficient and slow to search::inefficient|slow|large|waste",
+                        "Updating many copies of the same data is time-consuming::time|update|change|many",
+                        "More chance of errors being entered::error|mistake"]],
+                    c: [
+                        { q: "Explain what is meant by a primary key and a foreign key.", m: 4, c: [
+                            { l: "Primary key - unique identifier for each record", m: 2, g: [["primary key", "primary"], ["unique", "identif", "each record", "no two"]], h: "A primary key is a field holding a unique identifier for each record." },
+                            { l: "Foreign key - links to the primary key in another table", m: 2, g: [["foreign key", "foreign"], ["link", "another table", "primary key", "relat", "connect"]], h: "A foreign key is a field linking to the primary key in another table." }] },
+                        { q: "Explain the difference between a record and a field.", m: 2, c: [
+                            { l: "Record = row", m: 1, g: [["record"], ["row", "all the data", "one item", "single person", "entry"]], h: "A record is one row of the table." },
+                            { l: "Field = column", m: 1, g: [["field"], ["column", "one piece", "single item", "category", "attribute"]], h: "A field is one column holding one type of data." }] },
+                        { q: "A club members table has 20 rows and 6 columns: MemberID, Forename, Surname, DOB, Phone, MemberType. State the number of records and fields, the most suitable primary key, and why.", m: 4, c: [
+                            { l: "20 records", m: 1, g: [["20"]], h: "Rows are records: 20." },
+                            { l: "6 fields", m: 1, g: [["6", "six"]], h: "Columns are fields: 6." },
+                            { l: "MemberID as the primary key", m: 1, g: [["memberid", "member id"]], h: "MemberID is the primary key." },
+                            { l: "Because it is unique", m: 1, g: [["unique", "different", "no two", "identif"]], h: "Each member has a unique MemberID." }] },
+                        { q: "In a car hire database the Hire table links to the Customer and Car tables. Explain the relationships between the Hire table and the other two tables.", m: 4, c: [
+                            { l: "One customer can arrange many hires", m: 2, g: [["customer"], ["many", "one-to-many", "one to many", "more than one", "several"]], h: "One customer can arrange many hires - a one-to-many relationship." },
+                            { l: "One car can be hired many times", m: 2, g: [["car"], ["many", "one-to-many", "one to many", "more than once", "several"]], h: "One car can be hired many times - a one-to-many relationship." }] }
+                    ]
+                },
+                {
+                    n: "Databases in Practice (DBMS, SQL, Validation)", t: "databases in practice",
+                    sc: ["an online shop", "a hospital", "a school", "a gym"],
+                    A: ["facts about DBMS, SQL and validation", [
+                        "A DBMS is software that lets you create and use a database (tables, fields, search and sort)::dbms|database management",
+                        "A DBMS handles security and different levels of access::security|access level|unauthori|permission",
+                        "SQL is the language a DBMS uses to create and search a database::sql",
+                        "DDL sets up the tables and DML updates and queries data::ddl|dml|definition|manipulation",
+                        "A query is the technical name for a search::query",
+                        "SELECT ... WHERE finds records that meet a condition::select|where",
+                        "Validation checks data on input meets rules so it is sensible::validation|rules|sensible",
+                        "Online databases are held on web servers and used by big websites::online database|web server",
+                        "Local databases are held inside a network with access restricted to staff::local database|restricted|staff"]],
+                    B: ["benefits of using a DBMS, SQL or validation", [
+                        "Validation reduces input errors::error|mistake|reduce",
+                        "SQL lets users quickly search and sort large amounts of data::quick|search|sort|large",
+                        "A DBMS provides security and levels of access::security|access",
+                        "Online databases can be accessed from anywhere::anywhere|any device",
+                        "Local databases are more secure as access is restricted::secure|restricted",
+                        "Many users can use the data at once::many users|multiple|simultaneous"]],
+                    C: ["limitations or risks of databases", [
+                        "Validation cannot check data is correct, only sensible::cannot check|can't check|not correct|sensible",
+                        "Online databases are open to hackers::hack|attack|online",
+                        "Local databases can only be used by people on the network::on site|network|only staff|cannot access",
+                        "A DBMS and SQL need trained staff::training|skill|trained|expertise",
+                        "Databases can crash or lose data without backups::crash|lose|backup|fail"]],
+                    c: [
+                        { q: "What is meant by data validation? Give one example of a validation check.", m: 2, c: [
+                            { l: "Definition", m: 1, g: [["check", "rules", "rule"], ["input", "entered", "sensible", "enter", "reasonable"]], h: "Validation checks data on input meets rules so it is sensible." },
+                            { l: "Example", m: 1, g: [["range", "length", "presence", "type", "format", "date", "postcode", "phone"]], h: "e.g. a range check, length check, presence check or format check." }] },
+                        { q: "The SQL statement SELECT Forename WHERE MemberType = VIP is run on a members table. Explain what it does.", m: 2, c: [
+                            { l: "Returns the forenames", m: 1, g: [["forename", "first name", "name"]], h: "It selects the Forename field." },
+                            { l: "Only for VIP members", m: 1, g: [["vip"]], h: "Only for records where MemberType is VIP." }] },
+                        { q: "Write an SQL statement to display the Item for all items where Price is greater than 0.50.", m: 2, c: [
+                            { l: "SELECT Item", m: 1, g: [["select"], ["item"]], h: "SELECT Item" },
+                            { l: "WHERE Price > 0.50", m: 1, g: [["where"], ["price"], [">"]], h: "WHERE Price > 0.50" }] },
+                        { q: "Distinguish between an online database and a local database, giving an example of each.", m: 4, c: [
+                            { l: "Online database", m: 2, g: [["online"], ["web server", "website", "internet", "ebay", "amazon", "facebook", "google", "shop"]], h: "Online databases are used by big websites, held on web servers." },
+                            { l: "Local database", m: 2, g: [["local"], ["network", "restricted", "staff", "secure", "school", "company", "on site", "organisation"]], h: "Local databases are held inside a network with restricted access." }] }
+                    ]
+                },
+                {
+                    n: "Threats to Data", t: "threats to data",
+                    sc: ["a school", "a bank", "a small business", "a home user"],
+                    A: ["types of threat to data", [
+                        "Opportunity threats - someone uses an unattended or unlocked computer::opportunity|unattended|unlocked|left logged|logged on",
+                        "Viruses are malicious programs that replicate and spread to damage or corrupt files::virus|replicate|spread|corrupt",
+                        "Other malware such as Trojans, worms, adware and spyware::malware|trojan|worm|adware|spyware",
+                        "Phishing - fake emails or websites trick people into entering personal data::phishing|fake email|fake website|personal data|bank password",
+                        "Accidental damage, e.g. flood, fire or an untrained user deleting files::accident|flood|fire|delete|natural disaster|untrained",
+                        "Hackers gain unauthorised access to computers or networks::hacker|unauthori|gain access|break into",
+                        "Packet sniffing intercepts packets to collect passwords::packet sniffing|sniff|intercept",
+                        "Drive-by hacking uses unprotected wireless networks::drive by|drive-by|wireless|unprotected|home network"]],
+                    B: ["consequences of threats to data", [
+                        "Files can be deleted or corrupted so data is lost::lost|delete|corrupt|damage",
+                        "Personal details such as bank passwords are stolen::stolen|personal|password|bank",
+                        "Fraud and identity theft::fraud|identity theft",
+                        "The business loses money, customers and reputation::money|reputation|customers|fine",
+                        "Systems may stop working, causing downtime::downtime|stop working|crash|slow",
+                        "Confidential data may be shared or sold::confidential|sold|leak|private"]],
+                    C: ["reasons why threats to data are hard to prevent", [
+                        "People are fooled by realistic fake emails and websites::fooled|trick|realistic|fake|convincing",
+                        "Many hackers are insiders who already work for the organisation::insider|work for|employee|staff",
+                        "New viruses are released all the time::new virus|released|constantly|up to date",
+                        "Weak or default passwords are easy to crack::weak password|easy to guess|crack|default",
+                        "Untrained users make mistakes::untrained|training|mistake",
+                        "Unprotected wireless networks are easy to access::wireless|unprotected|unsecured|open network"]],
+                    c: [
+                        { q: "Describe how phishing works.", m: 4, c: [
+                            { l: "Masses of fake emails are sent", m: 1, g: [["fake", "false", "bogus"], ["email", "message"]], h: "Criminals send masses of fake emails." },
+                            { l: "Some people are fooled and click a link", m: 1, g: [["click", "link", "open", "fooled", "trick"]], h: "Some people are fooled and click links." },
+                            { l: "Fake website looks real so personal details are entered", m: 1, g: [["website", "site", "page"], ["enter", "personal", "details", "password", "submit", "bank"]], h: "A fake site looks real so people enter personal details." },
+                            { l: "Criminal uses the details for fraud", m: 1, g: [["fraud", "identity theft", "steal", "money", "criminal"]], h: "The criminal uses the details for fraud or identity theft." }] },
+                        { q: "Explain the difference between a virus and other types of malware.", m: 2, c: [
+                            { l: "Virus = program that replicates and spreads", m: 1, g: [["virus"], ["replicate", "spread", "copy", "program", "damage"]], h: "A virus is a program designed to replicate and spread, damaging files." },
+                            { l: "Malware = general name for malicious software", m: 1, g: [["malware"], ["trojan", "worm", "spyware", "adware", "general", "several", "types", "malicious"]], h: "Malware is the general name for many types, e.g. Trojans, worms, spyware." }] },
+                        { q: "Explain how a hacker could use packet sniffing, and why home wireless networks need strong passwords.", m: 4, c: [
+                            { l: "Intercepts packets", m: 1, g: [["intercept", "capture", "collect", "sniff"], ["packet", "data"]], h: "The hacker intercepts packets of data." },
+                            { l: "Collects passwords/personal data", m: 1, g: [["password", "personal", "bank", "details", "information"]], h: "Packets can reveal passwords and personal details." },
+                            { l: "Drive-by hacking uses unprotected wireless", m: 1, g: [["drive by", "drive-by", "wireless", "wifi", "wi-fi", "unprotected", "outside"]], h: "Hackers can access unprotected wireless networks from outside." },
+                            { l: "Strong password prevents access", m: 1, g: [["strong password", "password"], ["stop", "prevent", "protect", "hard", "difficult", "secure"]], h: "A strong password stops unauthorised access." }] }
+                    ]
+                },
+                {
+                    n: "Protecting Data", t: "data protection methods",
+                    sc: ["a school", "an online bank", "a small business", "a home user"],
+                    A: ["methods of protecting data", [
+                        "Physical barriers such as locks on doors, CCTV or turning computers off::physical|lock|cctv|door",
+                        "Access levels mean people only see the parts of the system they need for their job::access level|job role|restrict",
+                        "Strong passwords - at least 8 characters with upper and lower case, numbers and symbols::password|8 characters|symbol",
+                        "Anti-virus software scans files and deletes or quarantines viruses, and must be kept up to date::anti-virus|antivirus|scan|quarantine",
+                        "A firewall monitors packets entering and leaving a network and blocks unauthorised traffic::firewall|monitor|block|ports",
+                        "Encryption scrambles data into a secret code so hackers cannot understand it::encrypt|scramble|secret code|decode",
+                        "Backup and recovery - keep a copy of data in a different location::backup|back-up|different location|recover|restore",
+                        "Privacy settings on social networks protect personal information::privacy setting|privacy|settings"]],
+                    B: ["benefits of data protection methods", [
+                        "Stops unauthorised people physically reaching computers::unauthori|physical|stop|prevent",
+                        "Strong passwords are hard to crack even by programs trying billions per second::hard to crack|hard to guess|billion|crack|guess",
+                        "Anti-virus removes viruses before they damage files::remove|delete|before|damage|quarantine",
+                        "A firewall stops hackers and malware using unauthorised channels::hackers|malware|block|stop|channels",
+                        "Encrypted data is useless to anyone who intercepts it::useless|cannot understand|can't understand|intercept|decode",
+                        "Backups let data be recovered after accidental damage or attack::recover|restore|lost|damage|accident",
+                        "Access levels limit the damage a user can do::limit|damage|only|need|restrict"]],
+                    C: ["limitations of data protection methods", [
+                        "Anti-virus must be updated regularly as new viruses appear::update|new virus|up to date|regularly",
+                        "Passwords can be forgotten, shared or guessed if weak::forget|share|weak|guess|written down",
+                        "Encryption can slow systems down and needs a key::slow|key|processing|decrypt",
+                        "Firewalls can block legitimate traffic and need configuring::legitimate|configure|block|set up|wrongly",
+                        "Backups must be stored in a different location and take time or cost::different location|time|cost|storage|forget",
+                        "Staff training is needed otherwise people make mistakes::training|mistake|untrained|human error",
+                        "Physical barriers do not stop remote hackers::remote|hacker|online|network"]],
+                    c: [
+                        { q: "Describe what makes a password strong and give an example of a weak and a strong password.", m: 4, c: [
+                            { l: "At least 8 characters", m: 1, g: [["8", "eight", "long", "length"]], h: "At least 8 characters long." },
+                            { l: "Upper and lower case letters", m: 1, g: [["upper", "capital", "lower"]], h: "Mix of upper and lower case." },
+                            { l: "Numbers and symbols", m: 1, g: [["number", "symbol", "punctuation", "special", "digit"]], h: "Include numbers and symbols." },
+                            { l: "Weak and strong example", m: 1, g: [["apple", "password", "weak", "123", "e.g", "example", "for example"]], h: "e.g. weak: apple; strong: 7_tofPle5." }] },
+                        { q: "Explain what a firewall does to protect a network.", m: 2, c: [
+                            { l: "Monitors packets in and out", m: 1, g: [["monitor", "scan", "check", "filter", "packet", "traffic", "data"]], h: "It monitors data packets entering and leaving the network." },
+                            { l: "Blocks unauthorised traffic", m: 1, g: [["block", "stop", "unauthori", "malware", "hacker", "virus", "wall"]], h: "It blocks unauthorised traffic, hackers and malware." }] },
+                        { q: "Explain why encryption is important when a customer logs in to an online bank.", m: 2, c: [
+                            { l: "Data scrambled into a secret code", m: 1, g: [["scramble", "code", "encrypt", "unreadable", "cipher"]], h: "Encryption scrambles data into a secret code." },
+                            { l: "Hackers who intercept it cannot understand it", m: 1, g: [["intercept", "hacker", "understand", "read", "steal", "sniff"]], h: "Hackers who intercept it cannot understand it." }] },
+                        { q: "Explain the difference between backup and recovery.", m: 2, c: [
+                            { l: "Backup = copy of data in a different location", m: 1, g: [["backup", "back-up", "back up", "copy"], ["different", "separate", "location", "elsewhere", "copy"]], h: "A backup is a copy kept in a different location." },
+                            { l: "Recovery = replacing the data from the backup", m: 1, g: [["recover", "restore", "replac", "copy back", "copying"]], h: "Recovery is putting the backed-up data back." }] }
+                    ]
+                },
+                {
+                    n: "Legislation & Monitoring", t: "computer-related laws",
+                    sc: ["a school", "a bank", "a software company", "a local council"],
+                    A: ["laws or principles relating to computers and data", [
+                        "Data Protection Act - protects personal data stored about people::data protection|personal data|personal details",
+                        "DPA principle - data must be processed fairly and lawfully::fairly|lawfully",
+                        "DPA principle - data must be accurate and up to date::accurate|up to date|up-to-date",
+                        "DPA principle - data must be kept no longer than necessary::no longer than|necessary",
+                        "DPA principle - data must be kept secure::secure|security",
+                        "Computer Misuse Act - targets hacking and virus-making::computer misuse|hack|virus|unauthori",
+                        "Copyright, Designs and Patents Act - prevents piracy of software, music, films and photos::copyright|piracy|pirat",
+                        "Freedom of Information Act - right to see data held by public sector organisations::freedom of information|public sector|government|council"]],
+                    B: ["reasons why organisations must obey computer-related laws", [
+                        "Protects people's privacy and personal information::privacy|personal",
+                        "Organisations can be fined if they break the law::fine|penalt|prosecut|punish",
+                        "Makes hacking and creating viruses illegal::illegal|offence|hack|virus",
+                        "Protects the income and rights of creators::income|rights|paid|owners|creator|makers",
+                        "Makes public bodies open and accountable::open|accountab|transparen",
+                        "Encourages people to use legal services such as Spotify and iTunes::legal|spotify|itunes"]],
+                    C: ["issues about technology and the law, including monitoring", [
+                        "Laws are hard to enforce across different countries::enforce|international|different countries",
+                        "Piracy is still widespread::piracy|illegal copies|widespread|quarter",
+                        "Organisations must spend time and money complying with laws::cost|time|comply|compl",
+                        "Monitoring of emails and web use threatens freedom and privacy - 'Big Brother'::big brother|monitor|privacy|freedom|spy",
+                        "Search engines log keywords and cookies track browsing::cookie|search history|log|track",
+                        "Governments argue monitoring is vital to fight crime and terrorism::crime|terror|fight"]],
+                    c: [
+                        { q: "State the main purpose of each of these laws: Data Protection Act, Computer Misuse Act, Copyright, Designs and Patents Act, and Freedom of Information Act.", m: 4, c: [
+                            { l: "Data Protection Act - privacy of personal data", m: 1, g: [["data protection"], ["privacy", "personal", "protect"]], h: "It protects personal data and privacy." },
+                            { l: "Computer Misuse Act - hacking and viruses", m: 1, g: [["computer misuse"], ["hack", "virus", "unauthori", "access"]], h: "It targets hacking and viruses." },
+                            { l: "Copyright Act - piracy", m: 1, g: [["copyright"], ["pirac", "pirat", "copy", "permission", "illegal"]], h: "It prevents piracy of software, music and films." },
+                            { l: "Freedom of Information Act - open access to public data", m: 1, g: [["freedom of information", "foi"], ["public", "see", "access", "open", "request"]], h: "It gives the right to see data held by public bodies." }] },
+                        { q: "Give two principles of the Data Protection Act.", m: 2, c: [
+                            { l: "Two valid principles", n: 2, p: 1, pts: [
+                                "Data must be processed fairly and lawfully::fairly|lawfully",
+                                "Data must be accurate and kept up to date::accurate|up to date|up-to-date",
+                                "Data must be kept for no longer than necessary::no longer than|necessary",
+                                "Data must be kept secure::secure|security",
+                                "Data must be adequate, relevant and not excessive::adequate|relevant|excessive",
+                                "Data must be processed in line with the rights of data subjects::rights|data subject"] }] },
+                        { q: "Explain two ways in which a person could break the Computer Misuse Act.", m: 4, c: [
+                            { l: "Two ways, explained", n: 2, p: 2, pts: [
+                                "Gaining unauthorised access to a computer or network by hacking::unauthori|hack|access",
+                                "Gaining access with the intention of doing more harm, such as stealing data::intent|steal|harm|fraud",
+                                "Altering or deleting data without permission::alter|modify|delete|change|corrupt",
+                                "Creating or spreading a virus::virus|malware|spread"] }] }
+                    ]
+                }
+            ];
+
+            // ---------------------------------------------------------------
+            // UNIT 1 ENGINE: topic bank -> 2 / 4 / 8 / 16 mark questions
+            // ---------------------------------------------------------------
+            function u1ParsePoint(str) {
+                const idx = str.indexOf("::");
+                return {
+                    t: str.slice(0, idx),
+                    kw: str.slice(idx + 2).split("|").map(k => k.trim().toLowerCase()).filter(Boolean)
+                };
+            }
+
+            const U1_TOPICS = U1_BANK.map(t => ({
+                n: t.n,
+                t: t.t,
+                sc: t.sc,
+                A: { l: t.A[0], pts: t.A[1].map(u1ParsePoint) },
+                B: { l: t.B[0], pts: t.B[1].map(u1ParsePoint) },
+                C: { l: t.C[0], pts: t.C[1].map(u1ParsePoint) },
+                c: t.c
+            }));
+
+            function u1Cap(s) {
+                return s.charAt(0).toUpperCase() + s.slice(1);
+            }
+
+            function u1Shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function u1PoolCrit(id, label, pts, need, per, minWords) {
+                const sample = u1Shuffle(pts).slice(0, 3).map(p => p.t);
+                return {
+                    id,
+                    label,
+                    maxMarks: need * per,
+                    hint: "Valid points include: " + sample.join("  |  "),
+                    checkType: "pool_points",
+                    points: pts,
+                    need,
+                    perPoint: per,
+                    minWords
+                };
+            }
+
+            function u1CustomRubric(q) {
+                return q.c.map((c, i) => {
+                    const id = "r" + (i + 1);
+                    if (c.pts) {
+                        const pts = c.pts.map(u1ParsePoint);
+                        return u1PoolCrit(id, c.l, pts, c.n, c.p, c.p >= 2 ? 8 * c.n : 4 * c.n);
+                    }
+                    if (c.d) {
+                        return { id, label: c.l, maxMarks: c.m, hint: c.h, checkType: "flowchart_diagram", requireArrows: true, keywords: c.d };
+                    }
+                    return { id, label: c.l, maxMarks: c.m, hint: c.h, checkType: "concept_reasoning", groups: c.g, minWords: Math.max(4, c.m * 4) };
+                });
+            }
+
+            const U1_BALANCE_GROUPS = [
+                ["however", "whereas", "although", "on the other hand", "in contrast", "but "],
+                ["conclusion", "overall", "therefore", "in summary", "to conclude", "recommend"]
+            ];
+
+            function generateUnit1Question(topicName, m, qNum) {
+                const T = U1_TOPICS.find(x => x.n === topicName) || U1_TOPICS[0];
+                const sc = pickRandom(T.sc);
+                const head = `[Q#${qNum} • ${m} Marks • ${T.n}]\n`;
+                const customs = T.c.filter(q => q.m === m);
+                const genericCount = { 2: 3, 4: 3, 8: 3, 16: 2 }[m] || 3;
+                const total = genericCount + customs.length;
+
+                // choose a variant, avoiding an immediate repeat of the previous pick for this topic/tariff
+                const key = T.n + "|" + m;
+                let pick = randInt(0, total - 1);
+                if (total > 1 && state.u1Last[key] === pick) {
+                    pick = (pick + 1 + randInt(0, total - 2)) % total;
+                }
+                state.u1Last[key] = pick;
+
+                // custom (slide-based) exam questions
+                if (pick >= genericCount) {
+                    const q = customs[pick - genericCount];
+                    return {
+                        topic: T.n,
+                        marks: m,
+                        whiteboardRecommended: Boolean(q.wb),
+                        prompt: head + q.q + (q.wb ? "\n(Tip: Draw your diagram on the Whiteboard tab and label each box.)" : ""),
+                        rubric: u1CustomRubric(q)
+                    };
+                }
+
+                // generic questions built from the topic's A / B / C point pools
+                const pools = [T.A, T.B, T.C];
+                if (m === 2) {
+                    const P = pools[pick];
+                    const verb = pick === 0 ? "State" : "Give";
+                    return {
+                        topic: T.n,
+                        marks: 2,
+                        whiteboardRecommended: false,
+                        prompt: `${head}${verb} two ${P.l}.`,
+                        rubric: [u1PoolCrit("r1", `Two valid ${P.l}`, P.pts, 2, 1, 7)]
+                    };
+                }
+                if (m === 4) {
+                    const P = pools[pick];
+                    const verb = pick === 0 ? "Describe" : "Explain";
+                    return {
+                        topic: T.n,
+                        marks: 4,
+                        whiteboardRecommended: false,
+                        prompt: `${head}${verb} two ${P.l}. Answer with reference to ${sc}.`,
+                        rubric: [u1PoolCrit("r1", `Two ${P.l}, each explained (2 marks each)`, P.pts, 2, 2, 18)]
+                    };
+                }
+                if (m === 8) {
+                    const stems = [
+                        `Discuss the use of ${T.t} in the context of ${sc}. You should refer to ${T.A.l}, ${T.B.l} and ${T.C.l}.`,
+                        `Consider ${sc}. Discuss the importance of ${T.t}, referring to ${T.A.l}, ${T.B.l} and ${T.C.l}.`,
+                        `With reference to ${sc}, discuss ${T.t}. In your answer describe ${T.A.l}, and discuss ${T.B.l} and ${T.C.l}.`
+                    ];
+                    return {
+                        topic: T.n,
+                        marks: 8,
+                        whiteboardRecommended: false,
+                        prompt: `${head}${stems[pick]}\n(Tip: aim for around six separate points - two on each area - linked to the situation, then finish with a short conclusion.)`,
+                        rubric: [
+                            u1PoolCrit("r1", `Two points on ${T.A.l}`, T.A.pts, 2, 1, 8),
+                            u1PoolCrit("r2", `Two points on ${T.B.l}`, T.B.pts, 2, 1, 8),
+                            u1PoolCrit("r3", `Two points on ${T.C.l}`, T.C.pts, 2, 1, 8),
+                            { id: "r4", label: "Links to the context, balanced discussion & conclusion", maxMarks: 2, hint: `Use balancing words (however, whereas) and end with a conclusion about ${sc}.`, checkType: "analytical_balance", groups: U1_BALANCE_GROUPS, minWords: 80 }
+                        ]
+                    };
+                }
+                const stems16 = [
+                    `Evaluate the impact of ${T.t}, with reference to ${sc} and society more widely. You should consider ${T.A.l}, ${T.B.l} and ${T.C.l}, and reach a justified conclusion.`,
+                    `Consider ${sc}. Evaluate the overall importance of ${T.t}, discussing ${T.A.l}, ${T.B.l} and ${T.C.l}. Your answer should end with a justified conclusion.`
+                ];
+                return {
+                    topic: T.n,
+                    marks: 16,
+                    whiteboardRecommended: false,
+                    prompt: `${head}${stems16[pick]}\n(Tip: develop at least four points for each area, link them to the situation, and weigh them up in a final conclusion.)`,
+                    rubric: [
+                        u1PoolCrit("r1", `Four points on ${T.A.l}`, T.A.pts, 4, 1, 25),
+                        u1PoolCrit("r2", `Four points on ${T.B.l}`, T.B.pts, 4, 1, 25),
+                        u1PoolCrit("r3", `Four points on ${T.C.l}`, T.C.pts, 4, 1, 25),
+                        { id: "r4", label: "Balanced evaluation & justified conclusion", maxMarks: 4, hint: "Use comparative connectives (however, whereas, in contrast) and reach a clear, justified conclusion.", checkType: "analytical_balance", groups: U1_BALANCE_GROUPS, minWords: 160 }
+                    ]
+                };
+            }
+
             function generateProceduralQuestion(topic, marks) {
                 state.questionCounter += 1;
                 const qNum = state.questionCounter;
                 const m = Number(marks);
+                if (state.unit === 1) {
+                    return generateUnit1Question(topic, m, qNum);
+                }
 
                 // 1. VON NEUMANN ARCHITECTURE
                 if (topic === "Von Neumann Architecture") {
@@ -1209,6 +2226,28 @@
                 const words = countWords(raw);
                 const spam = looksLikeKeywordSpam(raw);
 
+                // 0. Unit 1 point-pool marking (any N valid points from the mark scheme)
+                if (criterion.checkType === "pool_points") {
+                    if (spam) {
+                        return { earned: 0, passed: false, reason: "Keyword list detected — explain each point in a full sentence." };
+                    }
+                    const minWp = criterion.minWords || 6;
+                    if (words < Math.max(3, Math.floor(minWp * 0.4))) {
+                        return { earned: 0, passed: false, reason: "Needs fuller explanation." };
+                    }
+                    const matchedPts = (criterion.points || []).filter(p => p.kw.some(k => lower.includes(k))).length;
+                    const credited = Math.min(criterion.need, matchedPts);
+                    const lenFactor = words >= minWp ? 1 : 0.75;
+                    const earnedP = Math.round(credited * criterion.perPoint * lenFactor * 2) / 2;
+                    return {
+                        earned: earnedP,
+                        passed: earnedP >= criterion.maxMarks * 0.8,
+                        reason: credited >= criterion.need
+                            ? `${credited}/${criterion.need} valid points found.`
+                            : `${credited}/${criterion.need} valid point(s) found — add more distinct, explained points.`
+                    };
+                }
+
                 // A. Real HTML DOM Inspection via DOMParser
                 if (criterion.checkType === "dom_html") {
                     if (!raw.trim() || !raw.includes("<")) {
@@ -1651,9 +2690,9 @@
                 let generated = generateProceduralQuestion(topic, marks);
 
                 if (state.apiKey) {
-                    setLoading(true, "Generating custom Gemini Unit 2 question...");
+                    setLoading(true, `Generating custom Gemini Unit ${state.unit} question...`);
                     try {
-                        const aiPrompt = `Create a fresh UK BTEC/GCSE/A-Level Computer Science Unit 2 exam question on "${topic}" worth exactly ${marks} marks.
+                        const aiPrompt = `Create a fresh UK BTEC/GCSE/A-Level Computer Science Unit ${state.unit} exam question (${state.unit === 1 ? 'Unit 1 covers online services, the Internet, networks, the Web, databases, data security and legislation' : 'Unit 2 covers computer systems and programming'}) on "${topic}" worth exactly ${marks} marks.
 Return strict JSON with keys:
 - "prompt": string (clear exam question with scenario/values)
 - "whiteboardRecommended": boolean
@@ -1726,7 +2765,7 @@ Return strict JSON with keys:
                 setLoading(true, "Running Multimodal AI Deep Check...");
                 try {
                     const wbSummary = state.wbItems.map(it => `${it.kind}${it.text ? `("${it.text}")` : ""}`).join(", ");
-                    const prompt = `You are a strict Computer Science Unit 2 examiner. Evaluate this student's work in progress without giving away the full model answer.
+                    const prompt = `You are a strict Computer Science Unit ${state.unit} examiner. Evaluate this student's work in progress without giving away the full model answer.
 Question (${state.currentQuestion.marks} marks): ${state.currentQuestion.prompt}
 Student Written/Code Answer: ${answerText || "(None)"}
 Whiteboard Diagram Elements: ${wbSummary || "(Empty)"}
@@ -1768,7 +2807,7 @@ Return strict JSON: {"estimatedScore": number, "summary": string, "nextStep": st
                     setLoading(true, "Examiner grading your answer & whiteboard...");
                     try {
                         const wbSummary = state.wbItems.map(it => `${it.kind}${it.text ? `("${it.text}")` : ""}`).join(", ");
-                        const prompt = `You are an official UK Computer Science Unit 2 examiner grading a student's submission out of ${q.marks} marks.
+                        const prompt = `You are an official UK Computer Science Unit ${state.unit} examiner grading a student's submission out of ${q.marks} marks.
 Question: ${q.prompt}
 Mark Scheme Criteria: ${JSON.stringify(q.rubric.map(r => ({ label: r.label, maxMarks: r.maxMarks })))}
 Student Written/Code Answer: ${answerText || "(None)"}
@@ -1803,6 +2842,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 const now = new Date();
                 const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
                 state.progressHistory.push({
+                    unit: state.unit,
                     topic: q.topic,
                     marks: q.marks,
                     score: finalScore,
@@ -2510,7 +3550,8 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
             // 10. PROGRESSION DASHBOARD & CHART.JS
             // =====================================================================
             function updateDashboardUI() {
-                const total = state.progressHistory.length;
+                const hist = unitHistory();
+                const total = hist.length;
                 document.getElementById("stat-total").textContent = String(total);
 
                 if (total === 0) {
@@ -2520,13 +3561,13 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     document.getElementById("history-table-body").innerHTML =
                         '<tr><td colspan="6" class="py-4 px-3 text-center text-gray-400">Your completed question history will appear here.</td></tr>';
                 } else {
-                    const avg = Math.round(state.progressHistory.reduce((s, item) => s + item.percentage, 0) / total);
-                    const latest = state.progressHistory[total - 1];
+                    const avg = Math.round(hist.reduce((s, item) => s + item.percentage, 0) / total);
+                    const latest = hist[total - 1];
                     document.getElementById("stat-avg").textContent = `${avg}%`;
                     document.getElementById("stat-latest").textContent = `${latest.topic} (${latest.marks}m)`;
                     document.getElementById("chart-empty-state").classList.add("hidden");
 
-                    document.getElementById("history-table-body").innerHTML = state.progressHistory
+                    document.getElementById("history-table-body").innerHTML = hist
                         .slice()
                         .reverse()
                         .map((item, idx) => `
@@ -2554,10 +3595,11 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     state.chartInstance = null;
                 }
 
-                if (state.progressHistory.length === 0) return;
+                const hist = unitHistory();
+                if (hist.length === 0) return;
 
-                const labels = state.progressHistory.map((item, idx) => `Q${idx + 1} (${item.marks}m)`);
-                const dataPoints = state.progressHistory.map(item => item.percentage);
+                const labels = hist.map((item, idx) => `Q${idx + 1} (${item.marks}m)`);
+                const dataPoints = hist.map(item => item.percentage);
 
                 state.chartInstance = new Chart(chartCanvas.getContext("2d"), {
                     type: "line",
@@ -2595,6 +3637,85 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
             // =====================================================================
             // 11. NAVIGATION & EVENT LISTENERS
             // =====================================================================
+            // =====================================================================
+            // UNIT SWITCHING (Unit 1 / Unit 2)
+            // =====================================================================
+            const UNIT_OPTIONS = { 1: U1_TOPICS.map(t => ({ value: t.n, text: t.n })), 2: [] };
+            const UNIT_MARK_LABELS = {
+                1: { 2: "2 Marker (State / Give)", 4: "4 Marker (Describe / Explain)", 8: "8 Marker (Discuss)", 16: "16 Marker (Evaluate / Extended Discussion)" },
+                2: { 2: "2 Marker (Define / Calculate)", 4: "4 Marker (Explain / Trace)", 8: "8 Marker (Analyze / Code / Diagram)", 16: "16 Marker (Evaluate / Full System Design)" }
+            };
+
+            function unitHistory() {
+                return state.progressHistory.filter(h => (h.unit || 2) === state.unit);
+            }
+
+            function applyUnitUI() {
+                const u = state.unit;
+                const select = document.getElementById("topic-select");
+                select.innerHTML = "";
+                UNIT_OPTIONS[u].forEach(opt => {
+                    const o = document.createElement("option");
+                    o.value = opt.value;
+                    o.textContent = opt.text;
+                    select.appendChild(o);
+                });
+
+                const marksSel = document.getElementById("marks-select");
+                Array.from(marksSel.options).forEach(o => {
+                    o.textContent = UNIT_MARK_LABELS[u][o.value] || o.textContent;
+                });
+
+                document.getElementById("header-unit-num").textContent = String(u);
+                document.getElementById("topic-label").textContent = `Unit ${u} Topic`;
+                document.getElementById("dashboard-subtitle").textContent = `Performance tracker across Unit ${u} topics and 2, 4, 8, and 16-mark questions.`;
+                document.title = `CS Unit ${u} Mastery — Study Platform`;
+
+                document.querySelectorAll(".unit-tab").forEach(btn => {
+                    const active = Number(btn.getAttribute("data-unit")) === u;
+                    btn.classList.toggle("tab-active", active);
+                    btn.classList.toggle("text-gray-500", !active);
+                });
+
+                // fresh workspace for the chosen unit
+                state.currentQuestion = null;
+                document.getElementById("answer-editor").value = "";
+                document.getElementById("question-container").textContent = 'Click "Generate Unlimited Question" above to start practicing.';
+                document.getElementById("feedback-container").classList.add("hidden");
+                document.getElementById("whiteboard-hint").classList.add("hidden");
+                clearWhiteboard();
+                updateHtmlPreview();
+                renderAutoChecker();
+                if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+                    updateDashboardUI();
+                }
+            }
+
+            function setUnit(u) {
+                if (state.unit === u) return;
+                state.unit = u;
+                safeSetItem("cs_active_unit", String(u));
+                applyUnitUI();
+            }
+
+            let profileFirstTime = false;
+            function openProfileModal(firstTime) {
+                profileFirstTime = Boolean(firstTime);
+                const modal = document.getElementById("profile-modal");
+                const input = document.getElementById("input-profile-name");
+                document.getElementById("profile-name-error").classList.add("hidden");
+                document.getElementById("btn-cancel-profile").classList.toggle("hidden", profileFirstTime);
+                document.getElementById("profile-modal-title").textContent = profileFirstTime ? "Welcome! What's your name?" : "Student Profile";
+                document.getElementById("profile-modal-sub").textContent = profileFirstTime
+                    ? "Enter your name to get started. It shows in the header and on your progression chart."
+                    : "Customize your display name on the header & progression chart.";
+                document.getElementById("btn-save-profile").textContent = profileFirstTime ? "Let's Go" : "Save Name";
+                input.value = profileFirstTime ? "" : state.profileName;
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                setTimeout(() => input.focus(), 50);
+            }
+
             function switchMainView(target) {
                 const studyView = document.getElementById("view-study");
                 const dashView = document.getElementById("view-dashboard");
@@ -2620,6 +3741,18 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                 updateProfileUI();
                 updateEngineLabel();
 
+                // Unit 2 topics come from the original dropdown; Unit 1 topics come from the slide bank
+                UNIT_OPTIONS[2] = Array.from(document.getElementById("topic-select").options).map(o => ({ value: o.value, text: o.textContent }));
+                document.querySelectorAll(".unit-tab").forEach(btn => {
+                    btn.addEventListener("click", () => setUnit(Number(btn.getAttribute("data-unit"))));
+                });
+                applyUnitUI();
+
+                // First visit: ask for the student's name
+                if (!state.profileName) {
+                    openProfileModal(true);
+                }
+
                 // Main navigation buttons
                 document.getElementById("nav-study").addEventListener("click", () => switchMainView("study"));
                 document.getElementById("nav-dashboard").addEventListener("click", () => switchMainView("dashboard"));
@@ -2627,10 +3760,10 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
 
                 // Reset progress history
                 document.getElementById("btn-reset-progress").addEventListener("click", () => {
-                    state.progressHistory = [];
-                    safeSetItem("cs_u2_progress_history", "[]");
+                    state.progressHistory = state.progressHistory.filter(h => (h.unit || 2) !== state.unit);
+                    safeSetItem("cs_u2_progress_history", JSON.stringify(state.progressHistory));
                     updateDashboardUI();
-                    showModal("History Cleared", "Your progression chart and attempt history have been reset.");
+                    showModal("History Cleared", `Your Unit ${state.unit} progression chart and attempt history have been reset.`);
                 });
 
                 // Workspace tabs (Text Editor / HTML Live Preview / Whiteboard)
@@ -2809,25 +3942,36 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
 
                 // Profile Modal controls
                 const profileModal = document.getElementById("profile-modal");
-                document.getElementById("btn-profile-settings").addEventListener("click", () => {
-                    document.getElementById("input-profile-name").value = state.profileName;
-                    profileModal.classList.remove("hidden");
-                    profileModal.classList.add("flex");
-                });
-                document.getElementById("btn-cancel-profile").addEventListener("click", () => {
+                const closeProfileModal = () => {
                     profileModal.classList.add("hidden");
                     profileModal.classList.remove("flex");
-                });
-                document.getElementById("btn-save-profile").addEventListener("click", () => {
+                };
+                const saveProfileName = () => {
                     const nextName = document.getElementById("input-profile-name").value.trim();
-                    if (nextName) {
-                        state.profileName = nextName;
-                        safeSetItem("cs_u2_profile_name", nextName);
-                        updateProfileUI();
-                        renderProgressChart();
+                    if (!nextName) {
+                        if (profileFirstTime) {
+                            document.getElementById("profile-name-error").classList.remove("hidden");
+                            document.getElementById("input-profile-name").focus();
+                            return;
+                        }
+                        closeProfileModal();
+                        return;
                     }
-                    profileModal.classList.add("hidden");
-                    profileModal.classList.remove("flex");
+                    state.profileName = nextName;
+                    safeSetItem("cs_u2_profile_name", nextName);
+                    profileFirstTime = false;
+                    updateProfileUI();
+                    renderProgressChart();
+                    closeProfileModal();
+                };
+                document.getElementById("btn-profile-settings").addEventListener("click", () => openProfileModal(false));
+                document.getElementById("btn-cancel-profile").addEventListener("click", closeProfileModal);
+                document.getElementById("btn-save-profile").addEventListener("click", saveProfileName);
+                document.getElementById("input-profile-name").addEventListener("keydown", (evt) => {
+                    if (evt.key === "Enter") {
+                        evt.preventDefault();
+                        saveProfileName();
+                    }
                 });
             });
         })();
