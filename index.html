@@ -136,6 +136,9 @@
                     <div class="flex items-center gap-2">
                         <button id="btn-export-csv" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-file-csv mr-1"></i>Export CSV</button>
                         <button id="btn-print-report" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-print mr-1"></i>Print</button>
+                        <button id="btn-backup" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-download mr-1"></i>Backup</button>
+                        <button id="btn-restore" type="button" class="no-print px-3 py-2 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-700 text-xs font-semibold rounded-lg transition"><i class="fas fa-upload mr-1"></i>Restore</button>
+                        <input id="restore-file" type="file" accept="application/json,.json" class="hidden">
                         <button id="btn-reset-progress" type="button" class="px-3 py-2 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 text-xs font-semibold rounded-lg transition">
                             <i class="fas fa-rotate-left mr-1"></i>Reset History
                         </button>
@@ -256,6 +259,17 @@
                         <button id="btn-generate" type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
                             <i class="fas fa-wand-magic-sparkles"></i> Generate Unlimited Question
                         </button>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btn-weakest" type="button" class="px-2 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold border border-amber-200"><i class="fas fa-bullseye mr-1"></i>Weakest topic</button>
+                            <button id="btn-mock" type="button" class="px-2 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold border border-indigo-200"><i class="fas fa-file-pen mr-1"></i>Mock paper</button>
+                            <button id="btn-trace" type="button" class="px-2 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold border border-gray-200"><i class="fas fa-table mr-1"></i>Trace table</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btn-revision" type="button" class="px-2 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-200"><i class="fas fa-rotate mr-1"></i>Revision due (0)</button>
+                            <button id="btn-flash" type="button" class="px-2 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200"><i class="fas fa-clone mr-1"></i>Flashcards</button>
+                            <select id="mock-scope" class="border border-gray-200 rounded-lg text-xs px-1 bg-white" title="Mock paper scope"><option value="unit">Mock: this unit</option><option value="both">Mock: both units</option></select>
+                        </div>
+                        <div id="mock-bar" class="hidden flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs text-amber-900"></div>
                     </div>
                 </div>
 
@@ -1773,6 +1787,11 @@
                 if (state.unit === 1) {
                     return generateUnit1Question(topic, m, qNum);
                 }
+                if ((topic === "Pseudocode & Algorithms" || topic === "Flowcharts") && (m === 4 || m === 8) && Math.random() < 0.35) return traceQuestion(topic, m, qNum);
+                if (topic !== "Flowcharts" && [2, 4, 8, 16].includes(m) && Math.random() < (m === 16 ? 0.5 : 0.6)) {
+                    const xb = extraBankQuestion(topic, m, qNum);
+                    if (xb) return xb;
+                }
 
                 // 1. VON NEUMANN ARCHITECTURE
                 if (topic === "Von Neumann Architecture") {
@@ -2003,67 +2022,147 @@
                     };
                 }
 
-                // 4. FLOWCHARTS
+                // 4. FLOWCHARTS (many themed variants per mark tariff; no immediate repeats)
                 if (topic === "Flowcharts") {
-                    if (m === 2) {
-                        const sym = pickRandom([
-                            { name: "Decision diamond", role: "represents a boolean condition (Yes/No or True/False) that branches the flow of control", groups: [["diamond", "decision"], ["condition", "branch", "yes", "no", "true", "false"]] },
-                            { name: "Input/Output parallelogram", role: "represents reading data from a user/sensor or displaying/printing output", groups: [["parallelogram", "input", "output"], ["read", "enter", "display", "print", "user"]] },
-                            { name: "Terminator (rounded rectangle/oval)", role: "marks the Start or End point of the algorithm", groups: [["terminator", "oval", "rounded"], ["start", "end", "stop", "begin"]] }
-                        ]);
-                        return {
-                            topic,
-                            marks: 2,
-                            whiteboardRecommended: true,
-                            prompt: `[Q#${qNum} • 2 Marks]\nState the purpose of a ${sym.name} in a program flowchart and give one concrete example of what would be written inside it.`,
-                            rubric: [
-                                { id: "r1", label: `Identifies function of ${sym.name}`, maxMarks: 1, hint: `Explain that it ${sym.role}.`, checkType: "concept_reasoning", groups: [sym.groups[0], sym.groups[1]], minWords: 6 },
-                                { id: "r2", label: "Provides a valid concrete flowchart example", maxMarks: 1, hint: "Provide a realistic example label (e.g., 'Is score >= 50?' or 'INPUT age').", checkType: "concept_reasoning", groups: [["example", "e.g", "input", "output", "is ", "start", "end", ">", "<", "="]], minWords: 4 }
-                            ]
-                        };
-                    }
-                    if (m === 4) {
-                        const limit = pickRandom([18, 21, 65]);
-                        return {
-                            topic,
-                            marks: 4,
-                            whiteboardRecommended: true,
-                            prompt: `[Q#${qNum} • 4 Marks]\nDraw a flowchart on the Whiteboard (and/or describe the step-by-step nodes) for an algorithm that inputs a user's \`age\`, checks whether \`age >= ${limit}\`, outputs "Eligible" if true or "Not Eligible" if false, and then terminates.`,
-                            rubric: [
-                                { id: "r1", label: "Uses Start and End terminators", maxMarks: 1, hint: "Place Start and End terminator boxes on the whiteboard.", checkType: "flowchart_diagram", requireTerminator: true, keywords: ["start", "end"] },
-                                { id: "r2", label: "Uses Input/Output symbol to read age", maxMarks: 1, hint: "Use a parallelogram labeled INPUT age.", checkType: "flowchart_diagram", requireIO: true, keywords: ["input", "age"] },
-                                { id: "r3", label: `Uses Decision diamond (${limit}) with Yes/No branches`, maxMarks: 1, hint: `Add a decision diamond 'age >= ${limit}?' with labeled Yes and No arrows.`, checkType: "flowchart_diagram", requireDecision: true, keywords: [String(limit), "yes", "no"] },
-                                { id: "r4", label: "Outputs both messages and connects flows cleanly to End", maxMarks: 1, hint: "Connect both output branches with arrows into the End terminator.", checkType: "flowchart_diagram", requireArrows: true, keywords: ["eligible", "output"] }
-                            ]
-                        };
-                    }
-                    if (m === 8) {
-                        const maxAttempts = pickRandom([3, 4, 5]);
-                        return {
-                            topic,
-                            marks: 8,
-                            whiteboardRecommended: true,
-                            prompt: `[Q#${qNum} • 8 Marks]\nDesign a complete flowchart on the Whiteboard for an ATM PIN verification loop:\n• Initialise \`attempts = 0\` and set \`correctPIN = 4821\`.\n• Loop while \`attempts < ${maxAttempts}\`: input \`enteredPIN\`.\n• If \`enteredPIN == correctPIN\`, output "Access Granted" and end.\n• Otherwise increment \`attempts = attempts + 1\` and loop back.\n• If all ${maxAttempts} attempts fail, output "Card Locked" and end.\n\nEnsure all flowchart shapes, directional arrows, and Yes/No branch labels are clearly shown.`,
-                            rubric: [
-                                { id: "r1", label: "Start/End terminators & initialisation process box", maxMarks: 2, hint: "Include Start, Process box (attempts = 0), and End terminator.", checkType: "flowchart_diagram", requireTerminator: true, requireProcess: true, keywords: ["start", "attempts", "end"] },
-                                { id: "r2", label: "Loop condition & PIN comparison decision diamonds", maxMarks: 2, hint: `Include decision diamonds for attempts < ${maxAttempts} and enteredPIN == correctPIN.`, checkType: "flowchart_diagram", requireDecision: true, keywords: [String(maxAttempts), "pin"] },
-                                { id: "r3", label: "Increment process box & loop-back arrow", maxMarks: 2, hint: "Add Process box 'attempts = attempts + 1' with an arrow looping back to the condition check.", checkType: "flowchart_diagram", requireArrows: true, keywords: ["attempts", "yes", "no"] },
-                                { id: "r4", label: "Outputs 'Access Granted' and 'Card Locked' accurately", maxMarks: 2, hint: "Use Output parallelograms for both outcomes leading to End.", checkType: "flowchart_diagram", requireIO: true, keywords: ["access", "locked"] }
-                            ]
-                        };
-                    }
-                    return {
-                        topic,
-                        marks: 16,
-                        whiteboardRecommended: true,
-                        prompt: `[Q#${qNum} • 16 Marks]\nA smart greenhouse controller monitors temperature and soil moisture continuously:\n• Read \`temp\` and \`moisture\` inside a continuous monitoring loop until \`systemActive == FALSE\`.\n• If \`temp > 30\`, turn ON cooling fan; else turn OFF cooling fan.\n• If \`moisture < 25\`, activate water pump for 10 seconds and increment \`waterCycles\`; else keep pump OFF.\n• If \`waterCycles >= 5\`, output "Tank Refill Warning".\n\n1. Construct the complete flowchart on the Whiteboard using standard ISO symbols and labeled Yes/No branches. (10 marks)\n2. Write a trace table / walkthrough testing at least 3 distinct sensor input cycles and evaluate why flowcharts become harder to maintain than structured pseudocode for large multi-sensor systems. (6 marks)`,
-                        rubric: [
-                            { id: "r1", label: "Complete flowchart shapes (Terminators, I/O, Process, Decisions)", maxMarks: 5, hint: "Use Start/End, Input/Output parallelograms, Process boxes, and Decision diamonds on the Whiteboard.", checkType: "flowchart_diagram", requireTerminator: true, requireDecision: true, requireProcess: true, requireIO: true, keywords: ["temp", "moisture"] },
-                            { id: "r2", label: "Connected flow arrows & Yes/No branch labels", maxMarks: 5, hint: "Connect every block with directional arrows and label Yes/No decision paths.", checkType: "flowchart_diagram", requireArrows: true, keywords: ["yes", "no", "fan", "pump"] },
-                            { id: "r3", label: "Walkthrough / trace verification across 3 sensor states", maxMarks: 3, hint: "Trace concrete values (e.g. temp=32, moisture=20) through your branches.", checkType: "concept_reasoning", groups: [["trace", "cycle", "test", "temp", "moisture"], ["fan", "pump", "watercycles", "warning"]], minWords: 35 },
-                            { id: "r4", label: "Evaluates flowcharts vs pseudocode maintainability at scale", maxMarks: 3, hint: "Compare visual clarity for beginners vs spaghetti arrows/re-drawing overhead in complex systems.", checkType: "analytical_balance", groups: [["pseudocode", "maintain", "visual", "complex", "scale"], ["however", "whereas", "overall", "conclusion", "therefore"]], minWords: 85 }
+                    const fd = (id, label, mk, hint, o) => Object.assign({ id, label, maxMarks: mk, hint, checkType: "flowchart_diagram" }, o || {});
+                    const cr = (id, label, mk, hint, groups, minWords) => ({ id, label, maxMarks: mk, hint, checkType: "concept_reasoning", groups, minWords });
+                    const pool = (id, label, pts, need, per, minW) => u1PoolCrit(id, label, pts.map(u1ParsePoint), need, per, minW);
+                    const mkQ = (body, rubric, wb) => ({ topic, marks: m, whiteboardRecommended: wb, prompt: `[Q#${qNum} • ${m} Marks]\n${body}`, rubric });
+                    const SYM = ["Terminator (rounded oval) - marks the Start or End of the flowchart::terminator|oval|rounded", "Process (rectangle) - an action or calculation such as total = total + 1::process|rectangle|calculation", "Decision (diamond) - a Yes/No question that splits the flow::decision|diamond", "Input/Output (parallelogram) - reading data in or displaying results::parallelogram|input/output|input and output", "Flowline (arrow) - shows the direction and order of steps::arrow|flowline|flow line", "Subroutine (double-sided rectangle) - calls a separately defined procedure::subroutine|predefined|procedure"];
+                    const ADV = ["It is visual, so the logic is easy to follow::visual|diagram|easy to follow|easy to understand|clear", "It helps plan an algorithm before coding::plan|design|before cod", "It helps spot logic errors or missing steps early::error|mistake|missing|debug", "It helps explain a solution to non-programmers or a team::non-programmer|team|client|communicate|explain", "It does not depend on any programming language::language|independent"];
+                    const DIS = ["Large programs make huge, complicated charts::large|complex|big|huge", "Time-consuming to draw and neaten::time|slow|draw", "Hard to modify - changes mean redrawing::modify|change|update|redraw|edit", "Crossing arrows become tangled 'spaghetti'::spaghetti|tangled|messy|cross", "Lacks detail about data, e.g. variable types::detail|data type|variable"];
+                    const RULES = ["One Start and at least one End terminator::start|end|terminator", "Arrows show the direction of flow::arrow|direction", "Each decision exit is labelled Yes/No::label|yes|no", "Standard symbol shapes are used::standard|correct shape|correct symbol|symbols", "Flow runs top-to-bottom or left-to-right::top|left|downwards|downward", "Text inside shapes is short and clear::short|concise|brief|clear"];
+                    const BAL = [["however", "whereas", "although", "on the other hand", "in contrast", "but "], ["conclusion", "overall", "therefore", "in summary", "to conclude", "recommend"]];
+
+                    // ---- decision-based 4-mark themes ----
+                    const THEMES = [
+                        () => { const L = pickRandom([18, 21, 65]); return { st: "Eligibility checker: a kiosk checks whether a visitor is old enough.", wh: "inputs a user's `age`", cond: `age >= ${L}`, ck: [String(L)], yes: "Eligible", no: "Not Eligible", yk: "eligible", nk: "output", il: "age", ik: "age" }; },
+                        () => ({ st: "School intranet login: a screen checks a password.", wh: "inputs a user's `password`", cond: 'password == "Cs2024"', ck: ["password", "cs2024"], yes: "Welcome", no: "Wrong password", yk: "welcome", nk: "wrong", il: "password", ik: "password" }),
+                        () => { const L = pickRandom([30, 40, 50, 60, 70]); return { st: "Speed camera: a roadside unit checks each car.", wh: "inputs a car's `speed`", cond: `speed > ${L}`, ck: [String(L)], yes: "Fine issued", no: "Within limit", yk: "fine", nk: "limit", il: "speed", ik: "speed" }; },
+                        () => { const L = pickRandom([16, 18, 20]); return { st: "Smart thermostat: a home heating controller reads a sensor.", wh: "inputs the room `temp`", cond: `temp < ${L}`, ck: [String(L)], yes: "Heating ON", no: "Heating OFF", yk: "on", nk: "off", il: "temp", ik: "temp" }; },
+                        () => { const L = pickRandom([400, 630, 800]); return { st: "Lift controller: a sensor weighs the passengers.", wh: "inputs the load `weight` in kg", cond: `weight > ${L}`, ck: [String(L)], yes: "Overload", no: "Doors close", yk: "overload", nk: "doors", il: "weight", ik: "weight" }; },
+                        () => { const L = pickRandom([20, 30, 40]); return { st: "Smart home lighting: a light sensor controls a lamp.", wh: "inputs the `light` level", cond: `light < ${L}`, ck: [String(L)], yes: "Lights ON", no: "Lights OFF", yk: "on", nk: "off", il: "light", ik: "light" }; },
+                        () => ({ st: "Maths app: a tool tells pupils about a number.", wh: "inputs a whole `number`", cond: "number MOD 2 = 0", ck: ["mod", "2"], yes: "Even", no: "Odd", yk: "even", nk: "odd", il: "number", ik: "number" }),
+                        () => { const L = pickRandom([12, 16, 18]); return { st: "Bus ticket machine: a driver's terminal sets the fare.", wh: "inputs a passenger's `age`", cond: `age < ${L}`, ck: [String(L)], yes: "Child fare", no: "Adult fare", yk: "child", nk: "adult", il: "age", ik: "age" }; },
+                        () => { const L = pickRandom([10, 15, 20]); return { st: "Phone battery monitor: an operating system checks charge.", wh: "inputs the `battery` percentage", cond: `battery < ${L}`, ck: [String(L)], yes: "Low battery warning", no: "Battery OK", yk: "low", nk: "ok", il: "battery", ik: "battery" }; },
+                        () => { const L = pickRandom([40, 50, 60]); return { st: "Exam results: a teacher's tool grades one paper.", wh: "inputs a student's `mark`", cond: `mark >= ${L}`, ck: [String(L)], yes: "Pass", no: "Fail", yk: "pass", nk: "fail", il: "mark", ik: "mark" }; }
+                    ].map(T => () => {
+                        const t = T();
+                        const q = mkQ(`Scenario - ${t.st}\nDraw a flowchart on the Whiteboard (and/or describe the step-by-step nodes) for an algorithm that ${t.wh}, checks whether \`${t.cond}\`, outputs "${t.yes}" if true or "${t.no}" if false, and then terminates.`, [
+                            fd("r1", "Uses Start and End terminators", 1, "Place Start and End terminator boxes on the whiteboard.", { requireTerminator: true, keywords: ["start", "end"] }),
+                            fd("r2", `Uses Input/Output symbol to read ${t.il}`, 1, `Use a parallelogram labeled INPUT ${t.il}.`, { requireIO: true, keywords: ["input", t.ik] }),
+                            fd("r3", `Uses Decision diamond (${t.cond}) with Yes/No branches`, 1, `Add a decision diamond '${t.cond}?' with labeled Yes and No arrows.`, { requireDecision: true, keywords: [...t.ck, "yes", "no"] }),
+                            fd("r4", "Outputs both messages and connects flows cleanly to End", 1, "Connect both output branches with arrows into the End terminator.", { requireArrows: true, keywords: [t.yk, t.nk] })
+                        ], true);
+                        q.model = { input: t.il, cond: t.cond, yes: t.yes, no: t.no };
+                        return q;
+                    });
+
+                    // ---- helper for 8-mark scenario flowcharts (4 criteria x 2 marks) ----
+                    const f8 = (body, c) => () => mkQ(body + "\n\nEnsure all flowchart shapes, directional arrows, and Yes/No branch labels are clearly shown.", c.map((x, i) => fd("r" + (i + 1), x[0], 2, x[1], x[2])), true);
+                    // ---- helper for 16-mark scenario flowcharts ----
+                    const f16 = (story, t2, tr, k1, k2, tg) => () => mkQ(`${story}\n\n1. Construct the complete flowchart on the Whiteboard using standard ISO symbols and labeled Yes/No branches. (10 marks)\n2. Write a trace table / walkthrough testing at least 3 distinct ${tr} and evaluate why flowcharts become harder to maintain than structured pseudocode for large ${t2} systems. (6 marks)`, [
+                        fd("r1", "Complete flowchart shapes (Terminators, I/O, Process, Decisions)", 5, "Use Start/End, Input/Output parallelograms, Process boxes, and Decision diamonds on the Whiteboard.", { requireTerminator: true, requireDecision: true, requireProcess: true, requireIO: true, keywords: k1 }),
+                        fd("r2", "Connected flow arrows & Yes/No branch labels", 5, "Connect every block with directional arrows and label Yes/No decision paths.", { requireArrows: true, keywords: k2 }),
+                        cr("r3", `Walkthrough / trace verification across 3 ${tr}`, 3, "Trace concrete values through your branches and state the output of each cycle.", tg, 35),
+                        { id: "r4", label: "Evaluates flowcharts vs pseudocode maintainability at scale", maxMarks: 3, hint: "Compare visual clarity for beginners vs spaghetti arrows/re-drawing overhead in complex systems.", checkType: "analytical_balance", groups: [["pseudocode", "maintain", "visual", "complex", "scale"], BAL[1].concat(["however", "whereas"])], minWords: 85 }
+                    ], true);
+
+                    const FC = {
+                        2: [
+                            () => { const s = pickRandom([
+                                { n: "Decision diamond", r: "represents a boolean condition (Yes/No or True/False) that branches the flow of control", g: [["diamond", "decision"], ["condition", "branch", "yes", "no", "true", "false"]] },
+                                { n: "Input/Output parallelogram", r: "represents reading data from a user/sensor or displaying/printing output", g: [["parallelogram", "input", "output"], ["read", "enter", "display", "print", "user"]] },
+                                { n: "Terminator (rounded rectangle/oval)", r: "marks the Start or End point of the algorithm", g: [["terminator", "oval", "rounded"], ["start", "end", "stop", "begin"]] },
+                                { n: "Process rectangle", r: "represents an action such as a calculation or assignment", g: [["process", "rectangle", "box"], ["calculation", "assign", "action", "set", "="]] },
+                                { n: "Flowline arrow", r: "shows the direction and order in which steps are followed", g: [["arrow", "flowline", "line"], ["direction", "order", "sequence", "next", "flow"]] }]);
+                                return mkQ(`State the purpose of a ${s.n} in a program flowchart and give one concrete example of what would be written inside it.`, [cr("r1", `Identifies function of ${s.n}`, 1, `Explain that it ${s.r}.`, s.g, 6), cr("r2", "Provides a valid concrete flowchart example", 1, "Provide a realistic example label (e.g., 'Is score >= 50?' or 'INPUT age').", [["example", "e.g", "input", "output", "is ", "start", "end", ">", "<", "="]], 4)], true); },
+                            () => mkQ("Define the term `flowchart` and give one benefit of drawing one before writing code.", [cr("r1", "Defines a flowchart", 1, "A diagram of the steps of an algorithm using standard symbols joined by arrows.", [["flowchart", "diagram", "chart"], ["steps", "algorithm", "process", "sequence", "symbols"]], 6), cr("r2", "Gives a valid benefit", 1, "e.g. easier to plan, spot errors or explain the logic.", [["easy", "clear", "visual", "understand", "plan", "spot", "error", "logic", "communicate", "before"]], 5)], false),
+                            () => { const k = pickRandom([2, 3, 4]), j = pickRandom([5, 10]), n = randInt(3, 9); const a = n * k, z = a + j;
+                                return mkQ(`A flowchart runs: Start -> INPUT n -> Process: n = n * ${k} -> Process: n = n + ${j} -> OUTPUT n -> End.\nIf the user enters ${n}, what value is output? Show the value of \`n\` after each process box.`, [cr("r1", `Value after first process box is ${a}`, 1, `${n} * ${k} = ${a}.`, [[String(a)]], 1), cr("r2", `Final output is ${z}`, 1, `${a} + ${j} = ${z}.`, [[String(z)]], 1)], false); },
+                            () => { const s = pickRandom([["INPUT username", "parallelogram", "input/output"], ["total = total + price", "process", "rectangle"], ["Is balance >= 0?", "decision", "diamond"], ["Start", "terminator", "oval"]]);
+                                return mkQ(`Which flowchart symbol should be used for the step \`${s[0]}\`? Name the symbol and justify your choice.`, [cr("r1", "Names the correct symbol", 1, `The correct symbol is the ${s[1]} (${s[2]}).`, [[s[1], s[2], "i/o"]], 3), cr("r2", "Justifies the choice", 1, "Explain what that symbol is used for.", [["because", "used", "represents", "shows", "for", "means", "since"]], 7)], false); },
+                            () => mkQ("Explain what a loop-back arrow (an arrow that returns to an earlier decision) shows in a flowchart, and give one real-life example of a repeated task in a program.", [cr("r1", "Explains the loop-back arrow means repetition", 1, "It sends control back so steps repeat until a condition changes.", [["loop", "repeat", "iteration", "again", "return", "back"], ["earlier", "before", "condition", "decision", "until", "while"]], 7), cr("r2", "Gives a valid example", 1, "e.g. re-asking for a PIN, a game loop, or counting to 10.", [["example", "e.g", "password", "pin", "attempt", "until", "while", "count", "menu", "game"]], 5)], false),
+                            () => mkQ("Explain why every decision diamond in a flowchart needs at least two labelled exit arrows.", [cr("r1", "States the two outcomes (Yes/No or True/False)", 1, "A condition is either true or false, so both outcomes need a path.", [["yes", "no", "true", "false", "two", "both", "labelled"], ["branch", "outcome", "path", "condition", "result"]], 7), cr("r2", "Explains the problem if a path is missing", 1, "The flow would be unclear, incomplete or get stuck.", [["otherwise", "else", "stuck", "unclear", "ambiguous", "incomplete", "missing", "dead end", "cannot", "both outcomes"]], 6)], false),
+                            () => mkQ("Give one advantage and one disadvantage of using a flowchart to design an algorithm instead of writing pseudocode.", [cr("r1", "Valid advantage", 1, "e.g. visual, easy for beginners, communicates to non-programmers.", [["advantage", "easy", "visual", "clear", "understand", "beginner", "diagram", "communicate"]], 6), cr("r2", "Valid disadvantage", 1, "e.g. big charts get messy, hard to edit, slow to draw.", [["disadvantage", "large", "complex", "space", "time", "redraw", "messy", "spaghetti", "difficult", "bulky", "update", "change"]], 6)], false),
+                            () => mkQ("A student draws a flowchart with no Start terminator and a decision diamond with only one exit arrow. Identify the two errors and say how to fix each.", [cr("r1", "Spots missing Start and fixes it", 1, "Add a Start terminator at the top.", [["start", "terminator", "begin"], ["add", "missing", "need", "should", "must", "include"]], 6), cr("r2", "Spots single-exit decision and fixes it", 1, "Add a second labelled arrow so both Yes and No are covered.", [["decision", "diamond", "exit", "arrow", "branch"], ["two", "yes", "no", "both", "label", "add", "second"]], 6)], false),
+                            () => mkQ("State how `selection` and `iteration` are each shown in a flowchart.", [cr("r1", "Selection = decision diamond with branches", 1, "A diamond with Yes/No exits.", [["selection", "decision", "diamond", "if"], ["branch", "yes", "no", "two", "condition"]], 6), cr("r2", "Iteration = loop-back arrow to an earlier condition", 1, "An arrow that returns to a decision or earlier step.", [["iteration", "loop", "repeat"], ["arrow", "back", "earlier", "return", "condition", "decision"]], 6)], false)
+                        ],
+                        4: THEMES.concat([
+                            () => { const N = pickRandom([4, 5, 6, 10]); return mkQ(`Scenario - Running total: a program adds up the numbers 1 to ${N}.\nDraw a flowchart on the Whiteboard that sets \`total = 0\` and \`count = 1\`, loops while \`count <= ${N}\` adding \`count\` to \`total\` and increasing \`count\` by 1, then outputs \`total\`.`, [
+                                fd("r1", "Start/End terminators and initialisation process box", 1, "Include Start, a Process box (total = 0, count = 1) and End.", { requireTerminator: true, requireProcess: true, keywords: ["total", "count"] }),
+                                fd("r2", `Loop decision (count <= ${N}) with Yes/No`, 1, `Add a diamond 'count <= ${N}?' with labelled Yes and No.`, { requireDecision: true, keywords: [String(N), "yes", "no"] }),
+                                fd("r3", "Update process box and loop-back arrow", 1, "Add total = total + count, count = count + 1 and an arrow back to the decision.", { requireProcess: true, requireArrows: true, keywords: ["total", "count"] }),
+                                fd("r4", "Outputs total after the loop and joins End", 1, "Use an Output parallelogram on the No branch leading to End.", { requireIO: true, keywords: ["output", "total"] })], true); },
+                            () => { const N = pickRandom([3, 5, 10]); return mkQ(`Scenario - Rocket launch: a countdown display starts at ${N}.\nDraw a flowchart on the Whiteboard that sets \`n = ${N}\`, repeats while \`n > 0\` (output \`n\`, then decrease it by 1), and finally outputs "Lift off!".`, [
+                                fd("r1", "Start/End terminators and initialisation (n = start value)", 1, "Include Start, a Process box and End.", { requireTerminator: true, requireProcess: true, keywords: ["start", "n", String(N)] }),
+                                fd("r2", "Loop decision (n > 0) with Yes/No", 1, "Add a diamond 'n > 0?' with labelled Yes and No.", { requireDecision: true, keywords: ["n > 0", "yes", "no"] }),
+                                fd("r3", "Output n, decrement n and loop-back arrow", 1, "Output n, then n = n - 1, then arrow back to the diamond.", { requireIO: true, requireArrows: true, keywords: ["n - 1", "output"] }),
+                                fd("r4", "Outputs 'Lift off!' on the No branch and ends", 1, "Output parallelogram on No, then End.", { requireIO: true, keywords: ["lift", "off"] })], true); },
+                            () => { const L = pickRandom([50, 75, 100]); return mkQ(`Scenario - Online shop: a checkout gives a 10% discount on big orders.\nDraw a flowchart on the Whiteboard that inputs \`total\`; if \`total >= ${L}\` it sets \`total = total * 0.9\`; it then outputs \`total\` and ends.`, [
+                                fd("r1", "Start/End terminators and INPUT total", 1, "Terminators and a parallelogram labelled INPUT total.", { requireTerminator: true, requireIO: true, keywords: ["input", "total"] }),
+                                fd("r2", `Decision diamond (total >= ${L}) with Yes/No`, 1, "Add a diamond with Yes/No exits.", { requireDecision: true, keywords: [String(L), "yes", "no"] }),
+                                fd("r3", "Process box applying the discount on the Yes path only", 1, "Process box: total = total * 0.9.", { requireProcess: true, keywords: ["0.9", "total", "discount"] }),
+                                fd("r4", "Both paths join, output total and reach End", 1, "Join both paths before the Output box.", { requireArrows: true, requireIO: true, keywords: ["output", "total"] })], true); },
+                            () => mkQ("Describe the purpose of any two flowchart symbols (name each symbol and say what it is used for).", [pool("r1", "Two flowchart symbols, each with its purpose (2 marks each)", SYM, 2, 2, 18)], false),
+                            () => mkQ("Explain two advantages of using flowcharts when designing a program.", [pool("r1", "Two advantages, each explained (2 marks each)", ADV, 2, 2, 18)], false),
+                            () => mkQ("Explain two limitations of using flowcharts for large programs.", [pool("r1", "Two limitations, each explained (2 marks each)", DIS, 2, 2, 18)], false),
+                            () => mkQ("State four rules or conventions that make a flowchart clear and correct.", [pool("r1", "Four valid rules (1 mark each)", RULES, 4, 1, 14)], false)
+                        ]),
+                        8: [
+                            () => { const maxAttempts = pickRandom([3, 4, 5]); return f8(`Design a complete flowchart on the Whiteboard for an ATM PIN verification loop:\n• Initialise \`attempts = 0\` and set \`correctPIN = 4821\`.\n• Loop while \`attempts < ${maxAttempts}\`: input \`enteredPIN\`.\n• If \`enteredPIN == correctPIN\`, output "Access Granted" and end.\n• Otherwise increment \`attempts = attempts + 1\` and loop back.\n• If all ${maxAttempts} attempts fail, output "Card Locked" and end.`, [
+                                ["Start/End terminators & initialisation process box", "Include Start, Process box (attempts = 0), and End terminator.", { requireTerminator: true, requireProcess: true, keywords: ["start", "attempts", "end"] }],
+                                ["Loop condition & PIN comparison decision diamonds", `Include decision diamonds for attempts < ${maxAttempts} and enteredPIN == correctPIN.`, { requireDecision: true, keywords: [String(maxAttempts), "pin"] }],
+                                ["Increment process box & loop-back arrow", "Add Process box 'attempts = attempts + 1' with an arrow looping back to the condition check.", { requireArrows: true, keywords: ["attempts", "yes", "no"] }],
+                                ["Outputs 'Access Granted' and 'Card Locked' accurately", "Use Output parallelograms for both outcomes leading to End.", { requireIO: true, keywords: ["access", "locked"] }]])(); },
+                            () => { const N = pickRandom([4, 5, 6]); return f8(`Scenario - Class average: a teacher's tool processes ${N} test marks.\nDesign a flowchart on the Whiteboard that sets \`total = 0\` and \`count = 0\`; while \`count < ${N}\` it inputs \`mark\`, adds it to \`total\` and increases \`count\`; it then calculates \`average = total / ${N}\`, outputs "Class passed" if \`average >= 50\`, otherwise "Needs support".`, [
+                                ["Start/End terminators & initialisation (total, count)", "Start, Process box (total = 0, count = 0) and End.", { requireTerminator: true, requireProcess: true, keywords: ["total", "count"] }],
+                                [`Loop decision (count < ${N}) with INPUT mark inside the loop`, `Diamond 'count < ${N}?' then Input parallelogram.`, { requireDecision: true, requireIO: true, keywords: [String(N), "mark", "yes"] }],
+                                ["Accumulate, increment and loop-back arrow", "total = total + mark, count = count + 1, arrow back to the diamond.", { requireProcess: true, requireArrows: true, keywords: ["total", "count"] }],
+                                ["Average calculation, pass decision and both outputs", "Process average = total / N, diamond average >= 50, two outputs.", { requireDecision: true, requireIO: true, keywords: ["average", "passed", "support"] }]])(); },
+                            () => { const P = pickRandom([60, 80, 90, 120]); return f8(`Scenario - Vending machine: a snack costs ${P}p.\nDesign a flowchart on the Whiteboard that sets \`credit = 0\`; while \`credit < ${P}\` it inputs \`coin\` and adds it to \`credit\`; afterwards, if \`credit > ${P}\` it outputs the change (\`credit - ${P}\`); finally it outputs "Item dispensed".`, [
+                                ["Start/End terminators & credit initialisation", "Start, Process box (credit = 0) and End.", { requireTerminator: true, requireProcess: true, keywords: ["credit", "start"] }],
+                                [`Loop decision (credit < ${P}) with INPUT coin`, "Diamond with Yes/No and Input parallelogram on the Yes path.", { requireDecision: true, requireIO: true, keywords: [String(P), "coin", "yes"] }],
+                                ["credit = credit + coin and loop-back arrow", "Process box then arrow returning to the diamond.", { requireProcess: true, requireArrows: true, keywords: ["credit", "coin"] }],
+                                ["Change decision and 'Item dispensed' output", "Diamond credit > price, output change, output 'Item dispensed', End.", { requireDecision: true, requireIO: true, keywords: ["change", "dispensed"] }]])(); },
+                            () => { const R = pickRandom([0.2, 0.25, 0.5]); return f8(`Scenario - Library fines: a till calculates a late-return fine.\nDesign a flowchart on the Whiteboard that inputs \`daysLate\`; if \`daysLate <= 0\` it outputs "No fine"; otherwise it sets \`fine = daysLate * ${R}\`; if \`fine > 5\` it sets \`fine = 5\`; it then outputs \`fine\`.`, [
+                                ["Start/End terminators & INPUT daysLate", "Terminators and an input parallelogram.", { requireTerminator: true, requireIO: true, keywords: ["input", "dayslate"] }],
+                                ["First decision (daysLate <= 0) with 'No fine' output", "Diamond with Yes leading to an Output 'No fine'.", { requireDecision: true, keywords: ["dayslate", "no fine", "yes"] }],
+                                [`Fine calculation process box (daysLate * ${R})`, "Process box on the No path.", { requireProcess: true, keywords: ["fine", String(R)] }],
+                                ["Second decision (fine > 5) capping the fine, then output", "Nested diamond, cap process box, Output fine, End.", { requireDecision: true, requireArrows: true, keywords: ["fine", "5", "output"] }]])(); },
+                            () => f8(`Scenario - Home security alarm: a controller reads a sensor.\nDesign a flowchart on the Whiteboard that inputs \`motion\` (TRUE/FALSE) and \`armed\` (TRUE/FALSE); if \`motion == TRUE\` and \`armed == TRUE\` it outputs "ALARM" and increments \`alerts\`; if motion is TRUE but not armed it outputs "Welcome home"; otherwise it outputs "All quiet". Then it ends.`, [
+                                ["Start/End terminators & INPUT motion, armed", "Terminators and input parallelogram(s).", { requireTerminator: true, requireIO: true, keywords: ["motion", "armed"] }],
+                                ["Nested decisions on motion and armed with Yes/No labels", "Two diamonds: motion == TRUE? then armed == TRUE?", { requireDecision: true, keywords: ["motion", "armed", "yes", "no"] }],
+                                ["Increment alerts process box on the alarm path", "Process box alerts = alerts + 1.", { requireProcess: true, keywords: ["alerts"] }],
+                                ["Three outputs (ALARM / Welcome home / All quiet) joined to End", "Output parallelograms with arrows to End.", { requireIO: true, requireArrows: true, keywords: ["alarm", "welcome", "quiet"] }]])(),
+                            () => mkQ("Discuss the use of flowcharts when designing a program. You should refer to the benefits of flowcharts, their limitations, and the rules and symbols used to draw them clearly.\n(Tip: aim for about six separate points - two on each area - then finish with a short conclusion.)", [
+                                pool("r1", "Two points on the benefits of flowcharts", ADV, 2, 1, 8), pool("r2", "Two points on the limitations of flowcharts", DIS, 2, 1, 8), pool("r3", "Two points on drawing rules / symbols", RULES.concat(SYM), 2, 1, 8),
+                                { id: "r4", label: "Balanced discussion & conclusion", maxMarks: 2, hint: "Use balancing words (however, whereas) and end with a conclusion.", checkType: "analytical_balance", groups: BAL, minWords: 80 }], false)
+                        ],
+                        16: [
+                            f16("A smart greenhouse controller monitors temperature and soil moisture continuously:\n• Read `temp` and `moisture` inside a continuous monitoring loop until `systemActive == FALSE`.\n• If `temp > 30`, turn ON cooling fan; else turn OFF cooling fan.\n• If `moisture < 25`, activate water pump for 10 seconds and increment `waterCycles`; else keep pump OFF.\n• If `waterCycles >= 5`, output \"Tank Refill Warning\".", "multi-sensor", "sensor input cycles", ["temp", "moisture"], ["yes", "no", "fan", "pump"], [["trace", "cycle", "test", "temp", "moisture"], ["fan", "pump", "watercycles", "warning"]]),
+                            f16("A pedestrian crossing controller runs continuously until `systemActive == FALSE`:\n• Read `buttonPressed` each cycle.\n• If `buttonPressed == TRUE`: set the car light RED, set the pedestrian light GREEN for 10 seconds, increment `crossings`, then return the car light to GREEN.\n• Otherwise keep the car light GREEN.\n• If `crossings >= 100`, output \"Maintenance due\".", "traffic-control", "button/no-button cycles", ["button", "red", "green", "crossings"], ["yes", "no", "button", "crossings"], [["trace", "cycle", "test", "button", "crossings"], ["red", "green", "pedestrian", "maintenance"]]),
+                            f16("A hospital patient monitor runs until `discharged == TRUE`:\n• Read `heartRate` and `temp` every cycle.\n• If `heartRate > 120` or `heartRate < 50`, output \"Heart alert\" and increment `alerts`.\n• If `temp > 38`, output \"Fever alert\" and increment `alerts`.\n• If `alerts >= 3`, output \"Call doctor\" and reset `alerts` to 0.", "medical-monitoring", "patient readings", ["heartrate", "temp", "alerts"], ["yes", "no", "alert", "doctor"], [["trace", "reading", "test", "heartrate", "temp"], ["alert", "alerts", "doctor", "fever"]]),
+                            f16("An online shop checkout processes one customer's basket:\n• Loop: input `price`, add it to `total`, then ask \"More items? (Y/N)\" and repeat while the answer is Y.\n• If `total >= 100`, set `delivery = 0`; otherwise set `delivery = 4.99`.\n• If the customer is a member, apply a 10% discount to `total`.\n• Output the final `total + delivery`.", "e-commerce", "customer baskets", ["price", "total", "delivery"], ["yes", "no", "member", "total"], [["trace", "basket", "test", "price", "total"], ["delivery", "member", "discount", "final"]]),
+                            f16("An electric-car charging station serves one driver at a time:\n• Input `battery` (0-100) and `budget` in pounds.\n• If `battery >= 80`, output \"Already charged\" and end.\n• Otherwise loop: add 1% to `battery` and 0.15 to `cost`; stop the loop when `battery >= 80` or `cost >= budget`.\n• If the loop stopped because `cost >= budget`, output \"Budget reached\"; then output `battery` and `cost`.", "EV-charging", "driver sessions", ["battery", "budget", "cost"], ["yes", "no", "cost", "budget"], [["trace", "session", "test", "battery", "cost"], ["budget", "charged", "loop", "output"]]),
+                            f16("An airport baggage desk checks each of `N` passengers' bags:\n• Loop for each passenger: input `weight`.\n• If `weight > 32`, output \"Reject bag\".\n• Else if `weight > 23`, set `surcharge = (weight - 23) * 10` and add it to `totalFees`.\n• Otherwise no fee applies.\n• After all passengers, output `totalFees`.", "airport-check-in", "passenger bags", ["weight", "surcharge", "totalfees"], ["yes", "no", "reject", "surcharge"], [["trace", "bag", "test", "weight", "surcharge"], ["reject", "fee", "totalfees", "23", "32"]]),
+                            f16("A car-park barrier controller runs all day until `closed == TRUE`:\n• Input `ticketValid` (TRUE/FALSE) and `spacesLeft` when a car arrives.\n• If `ticketValid == FALSE`, output \"See attendant\".\n• If `spacesLeft == 0`, output \"Car park full\".\n• Otherwise raise the barrier, decrease `spacesLeft` by 1 and increment `carsToday`.\n• If `carsToday >= 500`, output \"Daily target met\".", "car-park-management", "arriving cars", ["ticketvalid", "spacesleft", "carstoday"], ["yes", "no", "barrier", "full"], [["trace", "car", "test", "spacesleft", "ticket"], ["barrier", "full", "attendant", "target"]]),
+                            f16("A drone delivery system flies one parcel at a time:\n• Input `batteryLevel` and `windSpeed`.\n• If `batteryLevel < 30` or `windSpeed > 40`, output \"Delivery postponed\" and end.\n• Otherwise loop: fly 1 km (decrease `batteryLevel` by 5 and `distance` by 1) until `distance == 0` or `batteryLevel < 15`.\n• If `distance == 0`, output \"Parcel delivered\"; otherwise output \"Return to base\".", "drone-control", "flight scenarios", ["batterylevel", "windspeed", "distance"], ["yes", "no", "delivered", "base"], [["trace", "flight", "test", "batterylevel", "windspeed"], ["postponed", "delivered", "base", "distance"]]),
+                            f16("A restaurant ordering kiosk takes one table's order:\n• Loop: input `item` price and `quantity`; add `price * quantity` to `bill`; ask \"Add more? (Y/N)\" and repeat while Y.\n• If `bill >= 40`, apply a 5% service discount; if the customer enters `isStudent == TRUE`, apply a further 10% discount.\n• Output the final `bill`, and output \"Thank you\".", "restaurant-ordering", "table orders", ["bill", "quantity", "price"], ["yes", "no", "discount", "student"], [["trace", "order", "test", "bill", "price"], ["discount", "student", "final", "thank"]]),
+                            () => mkQ("A software company is deciding how to design a large booking system with a team of 12 developers.\nEvaluate the use of flowcharts as a design tool for this project. You should consider the benefits of flowcharts, their limitations on large systems, and how well they suit drawing a clear, correct design, and reach a justified conclusion.\n(Tip: develop at least four points for each area and weigh them up in a final conclusion.)", [
+                                pool("r1", "Four points on the benefits of flowcharts", ADV, 4, 1, 25), pool("r2", "Four points on the limitations for large systems", DIS, 4, 1, 25), pool("r3", "Four points on clear, correct flowchart design", RULES.concat(SYM), 4, 1, 25),
+                                { id: "r4", label: "Balanced evaluation & justified conclusion", maxMarks: 4, hint: "Use comparative connectives (however, whereas, in contrast) and reach a clear, justified conclusion.", checkType: "analytical_balance", groups: BAL, minWords: 160 }], false),
+                            () => mkQ("A school is teaching Year 10 pupils how to design algorithms before they write any code.\nEvaluate the use of flowcharts compared with pseudocode for this purpose. You should consider the benefits of flowcharts, their limitations as programs grow, and the symbols and rules pupils must follow, and reach a justified conclusion.\n(Tip: develop at least four points for each area and weigh them up in a final conclusion.)", [
+                                pool("r1", "Four points on the benefits of flowcharts for learners", ADV, 4, 1, 25), pool("r2", "Four points on the limitations of flowcharts", DIS, 4, 1, 25), pool("r3", "Four points on symbols and drawing rules", RULES.concat(SYM), 4, 1, 25),
+                                { id: "r4", label: "Balanced evaluation & justified conclusion", maxMarks: 4, hint: "Compare with pseudocode, use comparative connectives and reach a justified conclusion.", checkType: "analytical_balance", groups: BAL, minWords: 160 }], false)
                         ]
                     };
+                    const list = FC[m] || FC[16];
+                    state.fcLast = state.fcLast || {};
+                    let idx = randInt(0, list.length - 1);
+                    if (list.length > 1 && state.fcLast[m] === idx) idx = (idx + 1 + randInt(0, list.length - 2)) % list.length;
+                    state.fcLast[m] = idx;
+                    return list[idx]();
                 }
 
                 // 5. DATA TRANSFER & HARDWARE
@@ -2384,6 +2483,13 @@
                     };
                 }
 
+                if (criterion.checkType === "trace_table") {
+                    const data = raw.split(/\n/).filter(l => l.includes("|")).map(l => l.split("|").map(c => c.trim().toLowerCase())).filter(r => r[0] !== criterion.vars[0].toLowerCase());
+                    let ok = 0; const tot = criterion.rows.length * criterion.vars.length;
+                    criterion.rows.forEach((row, i) => row.forEach((v, j) => { if (data[i] && data[i][j] === v) ok++; }));
+                    return { earned: Math.round(criterion.maxMarks * (ok / tot) * 2) / 2, passed: ok === tot, reason: data.length ? `${ok}/${tot} trace cells correct.` : "No trace table found - use the Trace table button, fill it in, then Insert into answer." };
+                }
+
                 // A. Real HTML DOM Inspection via DOMParser
                 if (criterion.checkType === "dom_html") {
                     if (!raw.trim() || !raw.includes("<")) {
@@ -2512,23 +2618,23 @@
 
                     if (criterion.requireTerminator) {
                         checks++;
-                        if (shapes.some(s => s.kind === "terminator") || /\b(start|end|stop)\b/i.test(combinedText)) hits++;
+                        if (shapes.some(s => s.kind === "terminator")) hits++; else if (/\b(start|end|stop)\b/i.test(combinedText)) hits += 0.5;
                     }
                     if (criterion.requireProcess) {
                         checks++;
-                        if (shapes.some(s => s.kind === "process" || s.kind === "subroutine") || /(=|<-|increment|set)/i.test(combinedText)) hits++;
+                        if (shapes.some(s => s.kind === "process" || s.kind === "subroutine")) hits++; else if (/(=|<-|increment|set)/i.test(combinedText)) hits += 0.5;
                     }
                     if (criterion.requireDecision) {
                         checks++;
-                        if (shapes.some(s => s.kind === "decision") || /\b(if|condition|yes|no|<|>|==)\b/i.test(combinedText)) hits++;
+                        if (shapes.some(s => s.kind === "decision")) hits++; else if (/\b(if|condition|yes|no|<|>|==)\b/i.test(combinedText)) hits += 0.5;
                     }
                     if (criterion.requireIO) {
                         checks++;
-                        if (shapes.some(s => s.kind === "io") || /\b(input|output|read|print|display)\b/i.test(combinedText)) hits++;
+                        if (shapes.some(s => s.kind === "io")) hits++; else if (/\b(input|output|read|print|display)\b/i.test(combinedText)) hits += 0.5;
                     }
                     if (criterion.requireArrows) {
                         checks++;
-                        if (arrows.length >= 2 || /\b(arrow|branch|loop|flow)\b/i.test(combinedText)) hits++;
+                        if (arrows.length >= 2) hits++; else if (/\b(arrow|branch|loop|flow)\b/i.test(combinedText)) hits += 0.5;
                     }
                     if (criterion.keywords && criterion.keywords.length > 0) {
                         checks++;
@@ -2826,7 +2932,7 @@
                 clearWhiteboard();
                 updateHtmlPreview();
 
-                let generated = generateProceduralQuestion(topic, marks);
+                let generated = freshQuestion(topic, marks);
 
                 if (state.apiKey) {
                     setLoading(true, `Generating custom Gemini Unit ${state.unit} question...`);
@@ -2876,7 +2982,7 @@ Return strict JSON with keys:
                 }
 
                 renderAutoChecker();
-                startQuestionTimer();
+                if (!mock.on) startQuestionTimer();
             }
 
             async function handleAIDeepCheck() {
@@ -2941,9 +3047,11 @@ Return strict JSON: {"estimatedScore": number, "summary": string, "nextStep": st
                 const localEval = evaluateAnswerRubric(q, answerText, state.wbItems);
                 let finalScore = localEval.score;
                 let feedbackLines = localEval.results.map(r =>
-                    `${r.passed ? "✅" : (r.earned > 0 ? "🟡" : "❌")} [${r.earned}/${r.maxMarks} marks] ${r.label}\n    ↳ ${r.reason}${!r.passed ? ` (Guidance: ${r.hint})` : ""}`
+                    `${r.passed ? "✅" : (r.earned > 0 ? "🟡" : "❌")} [${r.earned}/${r.maxMarks} marks] ${r.label}\n    ↳ ${r.passed ? r.reason : `Lost ${Math.round((r.maxMarks - r.earned) * 2) / 2} mark(s) - ${r.reason}`}${!r.passed ? `\n    ✏ To fix: ${r.hint}` : ""}`
                 );
 
+                const worst = localEval.results.filter(r => !r.passed).sort((a, b) => (b.maxMarks - b.earned) - (a.maxMarks - a.earned))[0];
+                if (worst) feedbackLines.push("\nBiggest gain: " + worst.label + " - " + worst.hint);
                 if (state.apiKey) {
                     setLoading(true, "Examiner grading your answer & whiteboard...");
                     try {
@@ -2995,6 +3103,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     extraPct: timing ? timing.extraPct : 0
                 });
                 safeSetItem("cs_u2_progress_history", JSON.stringify(state.progressHistory));
+                srsUpdate(q, percentage);
             }
 
             // =====================================================================
@@ -4255,7 +4364,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
             function toggleMarkScheme() {
                 if (!state.currentQuestion) { showModal("Generate a Question First", "Generate a question before revealing its mark scheme."); return; }
                 const d = byId("markscheme-drawer"), open = d.classList.contains("hidden");
-                if (open) renderMarkScheme();
+                if (open) { renderMarkScheme(); addModelOutline(); }
                 d.classList.toggle("hidden", !open);
                 byId("btn-toggle-markscheme").innerHTML = open ? '<i class="fas fa-eye-slash mr-1"></i>Hide Mark Scheme' : '<i class="fas fa-list-check mr-1"></i>Reveal Mark Scheme';
             }
@@ -4273,6 +4382,200 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
                     const lvl = !rows.length ? ["Not attempted", "bg-gray-300", "text-gray-500"] : avg >= 80 ? ["Mastered", "bg-emerald-500", "text-emerald-700"] : avg >= 60 ? ["Secure", "bg-blue-500", "text-blue-700"] : avg >= 40 ? ["Developing", "bg-amber-500", "text-amber-700"] : ["Needs work", "bg-red-500", "text-red-700"];
                     return `<div class="bg-white border border-gray-200 rounded-lg p-3"><div class="flex justify-between gap-2 text-xs"><span class="font-semibold text-gray-800 truncate">${escapeHtml(t)}</span><span class="font-bold ${lvl[2]} flex-shrink-0">${rows.length ? avg + "%" : "—"}</span></div><div class="w-full bg-gray-100 rounded-full h-2 mt-1.5 overflow-hidden"><div class="${lvl[1]} h-2 rounded-full" style="width:${avg}%"></div></div><div class="flex justify-between text-[11px] text-gray-500 mt-1"><span>${lvl[0]}</span><span>${rows.length} attempt${rows.length === 1 ? "" : "s"}</span></div></div>`;
                 }).join("");
+            }
+
+            // =====================================================================
+            // EXTRA FEATURES: bigger topic bank, no-repeat memory, weakest-topic, mock paper, backup, trace table
+            // =====================================================================
+            const XB = {
+                "Von Neumann Architecture": [["functions of CPU components", ["The ALU performs arithmetic and logic operations::alu|arithmetic|logic", "The control unit decodes instructions and coordinates the CPU::control unit|decode|coordinat", "Registers give very fast temporary storage inside the CPU::register|fast", "Cache is fast memory between the CPU and RAM::cache", "Buses carry data, addresses and control signals::bus"]], ["features of the stored program concept", ["Instructions and data share the same memory::same memory|stored|shared", "Instructions are fetched and executed in sequence::sequential|one after another|in order", "A single shared bus can create a bottleneck::bottleneck|single bus|slow", "The program counter moves on to the next instruction::program counter|pc", "The machine can be reprogrammed without rewiring::reprogram|flexible|change the program"]]],
+                "Number Systems (Binary, Hex)": [["reasons computers use binary", ["Transistors have two states, on and off::on and off|transistor|two states", "Two-state signals are reliable and resist noise::reliable|noise|error", "Binary circuits are simple and cheap to build::simple|cheap|circuit", "Binary maps directly onto logic gates::logic gate|boolean", "Storage media can hold two states::magnetic|charge|two states"]], ["uses of hexadecimal", ["It is shorter than binary::shorter|compact|fewer digits", "It is easier for humans to read and remember::easy to read|readable|human|remember", "It is used for memory addresses::memory address", "It is used for colour codes::colour|color|rgb", "One hex digit represents 4 bits::4 bits|nibble|four bits"]]],
+                "Pseudocode & Algorithms": [["benefits of writing pseudocode", ["It is language independent::independent|any language", "It is easy to convert into real code::convert|translate", "It lets you plan the logic before coding::plan|design|before", "It can be read by non-programmers::non-programmer|readable|understand", "It avoids strict syntax rules::syntax"]], ["programming constructs used in algorithms", ["Sequence runs steps in order::sequence|in order", "Selection chooses a path using IF::selection|if", "Iteration repeats steps using loops::iteration|loop|repeat", "Subroutines group reusable code::subroutine|function|procedure", "Variables store changing values::variable"]]],
+                "Data Transfer & Hardware": [["differences between serial and parallel transmission", ["Serial sends one bit at a time::one bit|single|serial", "Parallel sends several bits at once::several|multiple|parallel", "Serial works better over long distances::long distance|longer", "Parallel suffers from skew and interference::skew|interference|crosstalk", "Serial needs fewer wires and is cheaper::fewer wires|cheaper|cost"]], ["methods of error detection", ["A parity bit checks for an odd or even number of 1s::parity", "A checksum is calculated and compared::checksum", "A check digit validates numbers such as barcodes::check digit", "Echo checking sends data back to compare::echo", "Acknowledgement and resend (ARQ) requests a repeat::acknowledg|resend|arq"]]],
+                "Programming Concepts": [["common data types", ["Integer stores whole numbers::integer|whole number", "Real/float stores decimal numbers::real|float|decimal", "String stores text::string|text", "Boolean stores True or False::boolean|true|false", "Character stores a single symbol::char|single"]], ["benefits of using subroutines", ["Code can be reused::reuse|repeat", "They make programs easier to test::test|debug", "They make code easier to read::read|understand|structure", "Teams can work on different parts::team|share|different parts", "Changes only need making in one place::one place|maintain|update"]]],
+                "High-Level & Low-Level Languages": [["advantages of high-level languages", ["They are easier to read and write::easy|readable|english", "They are portable between computers::portable|different computers", "They speed up development::faster|quicker|development", "They have fewer errors::fewer errors|less error", "They hide hardware detail through abstraction::abstract|hide"]], ["advantages of low-level languages", ["They give direct control of hardware::hardware|direct control", "They can use memory very efficiently::memory|efficient", "They can run faster::faster|speed|fast", "They suit embedded or real-time systems::embedded|real-time|real time", "Programs can be very small::small|size"]]],
+                "HTML & Web Technologies": [["HTML tags and their purposes", ["h1 to h6 create headings::h1|heading", "p creates paragraphs::<p>|paragraph", "a with href creates links::href|link|anchor", "img with src and alt shows images::img|image|alt", "ul and li create lists::ul|li|list"]], ["ways to make a web page accessible", ["Add alt text to images::alt", "Use clear heading structure::heading|structure", "Use good colour contrast::contrast", "Label form fields::label", "Allow keyboard navigation::keyboard"]]],
+                "Applications of Technology": [["benefits of automation", ["It is faster than people::faster|quick|speed", "It is more accurate and consistent::accurate|consistent|error", "It can work 24 hours a day::24|all day|non-stop|continuous", "It can reduce long-term cost::cost|cheaper|save", "It removes people from dangerous jobs::danger|safe"]], ["concerns about new technology", ["Jobs may be lost::job|unemploy", "Personal data privacy may be at risk::privacy|personal data|data protection", "Systems can be biased::bias|unfair", "Equipment can be expensive::expensive|cost", "People may rely on it too much::rely|depend"]]]
+            };
+            function extraBankQuestion(topic, m, qNum) {
+                const T = XB[topic]; if (!T) return null;
+                const A = { l: T[0][0], pts: T[0][1].map(u1ParsePoint) }, B = { l: T[1][0], pts: T[1][1].map(u1ParsePoint) };
+                const head = `[Q#${qNum} • ${m} Marks • ${topic}]\n`;
+                const swap = Math.random() < 0.5, P = swap ? B : A, Q = swap ? A : B;
+                if (m === 2) return { topic, marks: 2, whiteboardRecommended: false, prompt: `${head}State two ${P.l}.`, rubric: [u1PoolCrit("r1", `Two valid ${P.l}`, P.pts, 2, 1, 7)] };
+                if (m === 4) return { topic, marks: 4, whiteboardRecommended: false, prompt: `${head}Explain two ${P.l}.`, rubric: [u1PoolCrit("r1", `Two ${P.l}, each explained (2 marks each)`, P.pts, 2, 2, 18)] };
+                if (m === 16) return { topic, marks: 16, whiteboardRecommended: false, prompt: `${head}Evaluate the ${A.l} and the ${B.l}. Develop at least three explained points on each and reach a justified conclusion.`, rubric: [u1PoolCrit("r1", `Three explained points on the ${A.l} (2 marks each)`, A.pts, 3, 2, 30), u1PoolCrit("r2", `Three explained points on the ${B.l} (2 marks each)`, B.pts, 3, 2, 30), { id: "r3", label: "Balanced evaluation & justified conclusion", maxMarks: 4, hint: "Use comparative connectives (however, whereas, in contrast) and reach a clear, justified conclusion.", checkType: "analytical_balance", groups: U1_BALANCE_GROUPS, minWords: 150 }] };
+                return { topic, marks: 8, whiteboardRecommended: false, prompt: `${head}Discuss the ${A.l} and the ${B.l}. Give three points on each and finish with a short conclusion.`, rubric: [u1PoolCrit("r1", `Three points on the ${A.l}`, A.pts, 3, 1, 12), u1PoolCrit("r2", `Three points on the ${B.l}`, B.pts, 3, 1, 12), { id: "r3", label: "Balanced discussion & conclusion", maxMarks: 2, hint: "Use balancing words (however, whereas) and end with a conclusion.", checkType: "analytical_balance", groups: U1_BALANCE_GROUPS, minWords: 80 }] };
+            }
+
+            const RECENT_KEY = "cs_recent_prompts";
+            function recentList() { try { return JSON.parse(safeGetItem(RECENT_KEY, "[]")) || []; } catch (e) { return []; } }
+            function promptKey(q) { return String(q.prompt || "").replace(/^\[[^\]]*\]\s*/, "").slice(0, 400); }
+            function freshQuestion(topic, marks) {
+                const recent = recentList(); let q = null;
+                for (let i = 0; i < 12; i++) { q = generateProceduralQuestion(topic, marks); if (!recent.includes(promptKey(q))) break; }
+                recent.push(promptKey(q)); safeSetItem(RECENT_KEY, JSON.stringify(recent.slice(-120))); updateRevisionBadge();
+                return q;
+            }
+
+            function weakestTopic() {
+                const hist = unitHistory(); let best = null, low = 1e9;
+                (UNIT_OPTIONS[state.unit] || []).map(o => o.value).forEach(t => {
+                    const r = hist.filter(h => h.topic === t), a = r.length ? r.reduce((s, x) => s + x.percentage, 0) / r.length : 50;
+                    if (a < low) { low = a; best = t; }
+                });
+                return best;
+            }
+
+            const mock = { on: false, i: 0, plan: [], startLen: 0, end: 0, timer: null };
+            function mockTick() {
+                const left = Math.max(0, Math.round((mock.end - Date.now()) / 1000)), c = byId("mock-clock");
+                if (c) c.textContent = fmtClock(left);
+                if (left <= 0 && mock.on) finishMock(true);
+            }
+            function renderMockBar() {
+                const b = byId("mock-bar"); if (!b) return;
+                b.classList.toggle("hidden", !mock.on); if (!mock.on) return;
+                b.innerHTML = `<span class="font-semibold">Mock paper Q${mock.i}/${mock.plan.length} (${mock.plan[mock.i - 1].m} marks) &nbsp;⏱ <span id="mock-clock"></span></span><span class="flex gap-1"><button type="button" id="mock-next" class="px-2 py-1 bg-amber-600 text-white rounded">Next</button><button type="button" id="mock-end" class="px-2 py-1 bg-white border border-amber-400 rounded">End</button></span>`;
+                byId("mock-next").onclick = nextMock; byId("mock-end").onclick = () => finishMock(false); mockTick();
+            }
+            async function nextMock() {
+                if (mock.i >= mock.plan.length) { finishMock(false); return; }
+                const p = mock.plan[mock.i++];
+                if (p.u !== state.unit) setUnit(p.u);
+                byId("topic-select").value = p.t; byId("marks-select").value = String(p.m);
+                await handleGenerateQuestion(); renderMockBar();
+            }
+            function finishMock(timeUp) {
+                clearInterval(mock.timer);
+                const done = state.progressHistory.slice(mock.startLen), got = done.reduce((s, h) => s + (h.score || 0), 0), max = done.reduce((s, h) => s + (h.marks || 0), 0);
+                mock.on = false; renderMockBar();
+                showModal(timeUp ? "Time's up!" : "Mock paper finished", `You scored ${got}/${max} (${max ? Math.round(got / max * 100) : 0}%) across ${done.length} submitted question(s). Unsubmitted questions are not counted.`);
+            }
+            function startMock() {
+                const both = byId("mock-scope").value === "both", pools = both ? [1, 2] : [state.unit];
+                mock.plan = [2, 2, 4, 4, 8, 16].map(m => { const u = pickRandom(pools); const ts = (UNIT_OPTIONS[u] || []).map(o => o.value); return { u, m, t: ts.length ? pickRandom(ts) : byId("topic-select").value }; });
+                const secs = mock.plan.reduce((s, p) => s + computeAllotted(p.m, state.extraTimePct || 0), 0);
+                mock.i = 0; mock.on = true; mock.startLen = state.progressHistory.length; mock.end = Date.now() + secs * 1000;
+                clearInterval(mock.timer); mock.timer = setInterval(mockTick, 1000); timerSetIdle(); nextMock();
+            }
+
+            // ---- Auto-marked trace questions ----
+            function traceQuestion(topic, m, qNum) {
+                const N = m === 4 ? 4 : 6, K = pickRandom([2, 3, 5]), rows = []; let total = 0;
+                for (let i = 1; i <= N; i++) { if (m === 8) { if (i % 2 === 0) total += i * K; else total -= 1; } else total += i * K; rows.push([String(i), String(total), String(total)]); }
+                const code = m === 8 ? `total <- 0\nFOR i <- 1 TO ${N}\n    IF i MOD 2 = 0 THEN\n        total <- total + i * ${K}\n    ELSE\n        total <- total - 1\n    ENDIF\n    OUTPUT total\nNEXT i` : `total <- 0\nFOR i <- 1 TO ${N}\n    total <- total + i * ${K}\n    OUTPUT total\nNEXT i`;
+                const vars = ["i", "total", "output"];
+                const rubric = [{ id: "r1", label: "Trace table values correct", maxMarks: m === 4 ? 4 : 6, hint: "Use the Trace table button: one row per pass of the loop (i, total, output), then Insert into answer.", checkType: "trace_table", vars, rows }];
+                if (m === 8) rubric.push({ id: "r2", label: "States what the algorithm does", maxMarks: 2, hint: "It keeps a running total that changes differently for even and odd values of i.", checkType: "concept_reasoning", groups: [["total", "running", "sum", "accumulat"], ["even", "odd", "mod", "alternat"]], minWords: 12 });
+                return { topic, marks: m, whiteboardRecommended: false, trace: { vars, rows }, prompt: `[Q#${qNum} • ${m} Marks • Trace]\nComplete a trace table (columns \`i\`, \`total\`, \`output\`) for this algorithm, one row per pass of the loop.\n\n${code}` + (m === 8 ? "\n\nThen state in one sentence what the algorithm does." : ""), rubric };
+            }
+
+            // ---- Model flowchart drawn on the whiteboard ----
+            function drawModelFlowchart() {
+                const q = state.currentQuestion;
+                if (!q || !q.model) { showModal("No drawn model", "A drawn model is available for the decision-style flowchart questions (age, speed, thermostat, login and similar themes)."); return; }
+                if (canvas.width === 0 || canvas.height === 0) resizeWhiteboard();
+                pushWbUndo(); state.wbItems = [];
+                const M = q.model, cx = Math.round(canvas.width / 2), g = Math.max(62, Math.min(92, Math.floor((canvas.height - 130) / 4)));
+                const mk = (kind, text, x, y, w, h) => { const it = { id: makeWbId(), kind, x, y, w, h, text, color: state.penColor }; state.wbItems.push(it); return it; };
+                const link = (f, fp, t, tp, label) => { const p = getShapePorts(f)[fp], r = getShapePorts(t)[tp]; state.wbItems.push({ id: makeWbId(), kind: "arrow", x1: p.x, y1: p.y, x2: r.x, y2: r.y, fromShapeId: f.id, fromPort: fp, toShapeId: t.id, toPort: tp, text: label || "", color: state.penColor }); };
+                const s = mk("terminator", "Start", cx, 34, 124, 42), i = mk("io", "INPUT " + M.input, cx, 34 + g, 160, 50), d = mk("decision", M.cond + "?", cx, 34 + 2 * g + 8, 190, 84);
+                const y = mk("io", 'OUTPUT "' + M.yes + '"', cx - 150, 34 + 3 * g + 24, 170, 50), n = mk("io", 'OUTPUT "' + M.no + '"', cx + 150, 34 + 3 * g + 24, 170, 50), e = mk("terminator", "End", cx, 34 + 4 * g + 24, 124, 42);
+                link(s, "bottom", i, "top"); link(i, "bottom", d, "top"); link(d, "left", y, "top", "Yes"); link(d, "right", n, "top", "No"); link(y, "bottom", e, "left"); link(n, "bottom", e, "right");
+                syncDrawingState(); renderWhiteboard();
+            }
+
+            // ---- Spaced revision ----
+            const SRS_KEY = "cs_srs", SRS_STEPS = [1, 3, 7, 14];
+            function srsLoad() { try { return JSON.parse(safeGetItem(SRS_KEY, "{}")) || {}; } catch (e) { return {}; } }
+            function srsDue() { const d = srsLoad(), now = Date.now(); return Object.keys(d).filter(k => d[k].due <= now && Number(k.split("|")[0]) === state.unit).sort((a, b) => d[a].due - d[b].due); }
+            function updateRevisionBadge() { const b = byId("btn-revision"); if (b) b.innerHTML = `<i class="fas fa-rotate mr-1"></i>Revision due (${srsDue().length})`; }
+            function srsUpdate(q, pct) {
+                const d = srsLoad(), k = state.unit + "|" + q.topic + "|" + q.marks, DAY = 86400000, now = Date.now(), e = d[k];
+                if (pct < 60) d[k] = { stage: 0, due: now + SRS_STEPS[0] * DAY };
+                else if (e) { const st = e.stage + 1; if (st >= SRS_STEPS.length) delete d[k]; else d[k] = { stage: st, due: now + SRS_STEPS[st] * DAY }; }
+                safeSetItem(SRS_KEY, JSON.stringify(d)); updateRevisionBadge();
+            }
+            function startRevision() {
+                const due = srsDue();
+                if (!due.length) { showModal("Nothing due", "No revision is due right now. Questions scored under 60% come back after 1, 3, 7 and 14 days."); return; }
+                const p = due[0].split("|"); byId("topic-select").value = p[1]; byId("marks-select").value = p[2]; handleGenerateQuestion();
+            }
+
+            // ---- Flashcards ----
+            const GLOSS = [["MAR", "Memory Address Register: holds the RAM address being read from or written to."], ["MDR", "Memory Data Register: temporarily holds data or instructions moving to or from RAM."], ["Program Counter", "Holds the address of the next instruction to fetch."], ["CIR", "Current Instruction Register: holds the instruction being decoded and executed."], ["Accumulator", "Stores intermediate results from the ALU."], ["ALU", "Arithmetic Logic Unit: performs calculations and logic comparisons."], ["Control Unit", "Decodes instructions and coordinates the CPU and other components."], ["Cache", "Very fast memory between the CPU and RAM that holds frequently used data."], ["Bus", "A set of wires carrying data, addresses or control signals."], ["Fetch-Decode-Execute", "The cycle where the CPU fetches an instruction, decodes it, then carries it out."], ["Bit / Byte", "A bit is one binary digit; a byte is 8 bits."], ["Hexadecimal", "Base 16 using 0-9 and A-F; one hex digit = 4 bits."], ["Parity bit", "An extra bit added so the number of 1s is always odd (or even), used to detect errors."], ["Checksum", "A value calculated from data and re-calculated on arrival to detect errors."], ["Check digit", "A final digit calculated from the others, used to validate numbers such as barcodes."], ["Half-duplex", "Data travels both ways, but only one direction at a time."], ["Full-duplex", "Data travels both ways at the same time."], ["Serial transmission", "Sends data one bit at a time down a single wire."], ["Parallel transmission", "Sends several bits at once down several wires."], ["Pseudocode", "Language-independent, plain-English style outline of an algorithm."], ["Flowchart", "A diagram of an algorithm using standard symbols joined by arrows."], ["Terminator", "Rounded flowchart symbol that marks Start or End."], ["Decision", "Diamond flowchart symbol asking a Yes/No question and branching."], ["Iteration", "Repeating steps using a loop such as FOR or WHILE."], ["Selection", "Choosing a path using IF / ELSE."], ["Variable", "A named memory location whose value can change."], ["Boolean", "A data type with only two values: True or False."], ["Compiler", "Translates the whole high-level program into machine code before it runs."], ["Interpreter", "Translates and runs a program one line at a time."], ["Assembler", "Translates assembly language into machine code."], ["HTML", "HyperText Markup Language: the tags that structure a web page."], ["href", "Attribute of the <a> tag giving the link destination."], ["alt", "Attribute of <img> giving text for screen readers and broken images."], ["Validation", "Automatic check that data entered is sensible, e.g. a range or length check."], ["Subroutine", "A named block of code (procedure or function) that can be reused."], ["Abstraction", "Hiding unnecessary detail so only what is relevant is shown."]];
+            function openFlashcards() {
+                const old = byId("flash-modal"); if (old) old.remove();
+                let deck = GLOSS.slice(), i = 0, back = false;
+                const o = document.createElement("div"); o.id = "flash-modal"; o.className = "fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4";
+                o.innerHTML = `<div class="bg-white rounded-xl p-4 w-full max-w-md text-sm"><div class="flex justify-between mb-2"><span class="font-bold"><i class="fas fa-clone mr-1"></i>Flashcards</span><span id="fc-count" class="text-gray-500"></span></div><button type="button" id="fc-card" class="w-full min-h-[150px] border-2 border-blue-200 rounded-xl p-4 text-center bg-blue-50 hover:bg-blue-100"></button><div class="flex justify-between gap-2 mt-3"><button type="button" id="fc-prev" class="px-3 py-1.5 bg-gray-100 rounded">Prev</button><button type="button" id="fc-shuf" class="px-3 py-1.5 bg-gray-100 rounded">Shuffle</button><button type="button" id="fc-next" class="px-3 py-1.5 bg-blue-600 text-white rounded">Next</button><button type="button" id="fc-close" class="px-3 py-1.5 bg-gray-100 rounded">Close</button></div></div>`;
+                document.body.appendChild(o);
+                const draw = () => { const c = deck[i]; byId("fc-card").innerHTML = back ? `<div class="text-gray-800">${escapeHtml(c[1])}</div><div class="text-[11px] text-gray-500 mt-2">(tap to flip back)</div>` : `<div class="text-xl font-bold text-blue-800">${escapeHtml(c[0])}</div><div class="text-[11px] text-gray-500 mt-2">(tap to reveal)</div>`; byId("fc-count").textContent = (i + 1) + "/" + deck.length; };
+                byId("fc-card").onclick = () => { back = !back; draw(); };
+                byId("fc-next").onclick = () => { i = (i + 1) % deck.length; back = false; draw(); };
+                byId("fc-prev").onclick = () => { i = (i - 1 + deck.length) % deck.length; back = false; draw(); };
+                byId("fc-shuf").onclick = () => { deck.sort(() => Math.random() - 0.5); i = 0; back = false; draw(); };
+                byId("fc-close").onclick = () => o.remove(); draw();
+            }
+
+            function backupProgress() {
+                const data = { v: 1, profile: state.profileName, history: state.progressHistory, recent: recentList() };
+                const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" })); a.download = "cs-mastery-backup.json"; a.click();
+            }
+            function restoreProgress(file) {
+                const r = new FileReader();
+                r.onload = () => {
+                    try {
+                        const d = JSON.parse(r.result); if (!Array.isArray(d.history)) throw new Error("bad");
+                        state.progressHistory = d.history; safeSetItem("cs_u2_progress_history", JSON.stringify(d.history));
+                        if (d.profile) { state.profileName = d.profile; safeSetItem("cs_u2_profile_name", d.profile); }
+                        if (Array.isArray(d.recent)) safeSetItem(RECENT_KEY, JSON.stringify(d.recent));
+                        showModal("Progress restored", `Loaded ${d.history.length} attempts. Reload the page to refresh the dashboard and name.`);
+                    } catch (e) { showModal("Restore failed", "That file is not a valid backup."); }
+                };
+                r.readAsText(file);
+            }
+
+            function addModelOutline() {
+                const d = byId("markscheme-drawer"), q = state.currentQuestion; if (!d || !q) return;
+                const old = byId("model-outline"); if (old) old.remove();
+                const el = document.createElement("div"); el.id = "model-outline"; el.className = "mt-3 pt-2 border-t border-amber-300 text-xs";
+                el.innerHTML = `<div class="font-bold mb-1">Model answer outline (what a full-mark answer includes)</div><ol class="list-decimal ml-4 space-y-0.5">${q.rubric.map(c => `<li>${escapeHtml(c.label)}: ${escapeHtml(c.hint || "")}</li>`).join("")}</ol>`;
+                d.appendChild(el);
+                if (q.model) { const b = document.createElement("button"); b.type = "button"; b.className = "mt-2 px-3 py-1.5 bg-blue-600 text-white rounded-md font-semibold"; b.innerHTML = '<i class="fas fa-diagram-project mr-1"></i>Draw model flowchart on whiteboard'; b.onclick = drawModelFlowchart; el.appendChild(b); }
+            }
+
+            function openTraceTable() {
+                const old = byId("trace-modal"); if (old) old.remove();
+                const o = document.createElement("div"); o.id = "trace-modal"; o.className = "fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4";
+                o.innerHTML = `<div class="bg-white rounded-xl p-4 w-full max-w-2xl max-h-[90vh] overflow-auto text-sm"><div class="font-bold mb-2"><i class="fas fa-table mr-1"></i>Trace table</div><div class="flex gap-2 mb-2"><input id="tt-vars" class="border rounded px-2 py-1 flex-1" value="count, total, output"><input id="tt-rows" type="number" min="1" max="15" value="6" class="border rounded px-2 py-1 w-20"><button type="button" id="tt-build" class="px-3 py-1 bg-gray-200 rounded">Build</button></div><div id="tt-grid" class="overflow-auto"></div><div class="flex justify-end gap-2 mt-3"><button type="button" id="tt-close" class="px-3 py-1.5 bg-gray-100 rounded">Close</button><button type="button" id="tt-insert" class="px-3 py-1.5 bg-blue-600 text-white rounded font-semibold">Insert into answer</button></div></div>`;
+                document.body.appendChild(o);
+                const build = () => {
+                    const vars = byId("tt-vars").value.split(",").map(s => s.trim()).filter(Boolean), n = Math.min(15, Math.max(1, Number(byId("tt-rows").value) || 6));
+                    byId("tt-grid").innerHTML = `<table class="border-collapse w-full"><tr>${vars.map(v => `<th class="border px-2 py-1 bg-gray-50">${escapeHtml(v)}</th>`).join("")}</tr>${Array.from({ length: n }, () => `<tr>${vars.map(() => `<td class="border p-0"><input class="tt-cell w-full px-2 py-1"></td>`).join("")}</tr>`).join("")}</table>`;
+                };
+                build();
+                const tq = state.currentQuestion && state.currentQuestion.trace;
+                if (tq) { byId("tt-vars").value = tq.vars.join(", "); byId("tt-rows").value = tq.rows.length; build(); }
+                byId("tt-build").onclick = build; byId("tt-close").onclick = () => o.remove();
+                byId("tt-insert").onclick = () => {
+                    const rows = [...o.querySelectorAll("#tt-grid tr")].map(tr => [...tr.children].map(c => (c.querySelector("input") ? c.querySelector("input").value : c.textContent).trim()));
+                    const txt = "Trace table:\n" + rows.filter((r, i) => i === 0 || r.some(Boolean)).map(r => r.join(" | ")).join("\n") + "\n";
+                    const ed = byId("answer-editor"); ed.value += (ed.value && !ed.value.endsWith("\n") ? "\n" : "") + txt; ed.dispatchEvent(new Event("input", { bubbles: true })); o.remove();
+                };
+            }
+
+            function initExtras() {
+                byId("btn-weakest").addEventListener("click", () => { const t = weakestTopic(); if (t) { byId("topic-select").value = t; handleGenerateQuestion(); } });
+                byId("btn-mock").addEventListener("click", startMock);
+                byId("btn-trace").addEventListener("click", openTraceTable);
+                byId("btn-revision").addEventListener("click", startRevision);
+                byId("btn-flash").addEventListener("click", openFlashcards);
+                updateRevisionBadge();
+                byId("btn-backup").addEventListener("click", backupProgress);
+                byId("btn-restore").addEventListener("click", () => byId("restore-file").click());
+                byId("restore-file").addEventListener("change", e => { if (e.target.files[0]) restoreProgress(e.target.files[0]); e.target.value = ""; });
             }
 
             // ---- Wire everything up ----
@@ -4476,6 +4779,7 @@ Return strict JSON: {"score": number, "breakdown": array of strings, "improvemen
 
                 // Question generation & submission
                 document.getElementById("btn-generate").addEventListener("click", handleGenerateQuestion);
+                initExtras();
                 document.getElementById("btn-submit").addEventListener("click", handleSubmitAnswer);
 
                 // Live editor typing -> trigger Auto-Checker
